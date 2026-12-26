@@ -69,8 +69,8 @@ export const PROFILE = {
   availability: 'Available for freelance & commercial bookings · 2026',
   email: 'hamdy.fayed@studio.com',
   phone: '+20 104 190 5960',
-  handle: '@hamdy_fayed69',
-  tiktokHandle: '@hamdy_172',
+  handle: '@shootsbyhamdy',
+  tiktokHandle: '@shoots.by.hamdy',
   /** Place a custom audio file at `public/audio/theme.mp3` (attenuated to 30% in the file itself for iOS Safari) */
   audioUrl: './audio/theme.mp3?v=30',
   audioVolume: 1,
@@ -83,8 +83,8 @@ export const PROFILE = {
     'Every frame is shot with purpose and finished with cinema-grade color, clean sound design, and pacing built to hold attention from the very first second.',
   ],
   socials: [
-    { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/hamdy_fayed69?knvt=dDltcDN6cGlvcmMz' },
-    { id: 'tiktok', label: 'TikTok', href: 'https://www.tiktok.com/@hamdy_172?_r=1&_t=ZS-9CYq8O0F02E' },
+    { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/shootsbyhamdy?bqrl=Nmxxb3J4M2VsbWVv&utm_source=qr' },
+    { id: 'tiktok', label: 'TikTok', href: 'https://www.tiktok.com/@shoots.by.hamdy?_r=1&_t=ZS-9CYuoPTcLiP' },
     { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1CcRfMjwRF/?mibextid=wwXIfr' },
   ],
 };
