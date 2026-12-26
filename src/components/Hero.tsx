@@ -206,7 +206,7 @@ export function Hero({
   const toggleSound = async () => {
     clearFade();
     if (!soundOn) {
-      const targetVol = PROFILE.audioVolume ?? 0.45;
+      const targetVol = PROFILE.audioVolume ?? 0.3;
       try {
         if (PROFILE.audioUrl) {
           if (!audioElRef.current) {

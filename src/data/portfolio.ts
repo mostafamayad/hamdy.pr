@@ -73,7 +73,7 @@ export const PROFILE = {
   tiktokHandle: '@hamdy_172',
   /** Place a custom audio file at `public/audio/theme.mp3` (or put a direct audio URL here) */
   audioUrl: './audio/theme.mp3',
-  audioVolume: 0.45,
+  audioVolume: 0.3,
   yearsExp: '5+ Years',
   projectsCompleted: '140+ Shoots & Cuts',
   bioLead:
