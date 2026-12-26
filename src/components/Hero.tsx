@@ -18,6 +18,8 @@ export function Hero({
   const floatersRef = useRef<HTMLDivElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const gainRef = useRef<GainNode | null>(null);
+  const audioElRef = useRef<HTMLAudioElement | null>(null);
+  const fadeTimerRef = useRef<number | null>(null);
 
   const [titleScale, setTitleScale] = useState(1);
   const [dragging, setDragging] = useState(false);
@@ -150,46 +152,106 @@ export function Hero({
     window.addEventListener('pointerup', onUp);
   };
 
-  const toggleSound = () => {
+  useEffect(() => {
+    return () => {
+      if (fadeTimerRef.current) window.clearInterval(fadeTimerRef.current);
+      audioElRef.current?.pause();
+      audioCtxRef.current?.close().catch(() => {});
+    };
+  }, []);
+
+  const clearFade = () => {
+    if (fadeTimerRef.current) {
+      window.clearInterval(fadeTimerRef.current);
+      fadeTimerRef.current = null;
+    }
+  };
+
+  const startSynthFallback = () => {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!audioCtxRef.current) {
+      const ctx = new AudioCtx();
+      const gain = ctx.createGain();
+      gain.gain.value = 0.028;
+
+      const osc1 = ctx.createOscillator();
+      osc1.type = 'sine';
+      osc1.frequency.value = 98;
+      const osc2 = ctx.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.value = 146.83;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 240;
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc1.start();
+      osc2.start();
+
+      audioCtxRef.current = ctx;
+      gainRef.current = gain;
+    } else {
+      audioCtxRef.current.resume();
+      if (gainRef.current) gainRef.current.gain.value = 0.028;
+    }
+    setSoundOn(true);
+  };
+
+  const toggleSound = async () => {
+    clearFade();
     if (!soundOn) {
+      const targetVol = PROFILE.audioVolume ?? 0.45;
       try {
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        if (!audioCtxRef.current) {
-          const ctx = new AudioCtx();
-          const gain = ctx.createGain();
-          gain.gain.value = 0.028;
-
-          const osc1 = ctx.createOscillator();
-          osc1.type = 'sine';
-          osc1.frequency.value = 98;
-          const osc2 = ctx.createOscillator();
-          osc2.type = 'triangle';
-          osc2.frequency.value = 146.83;
-
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.value = 240;
-
-          osc1.connect(filter);
-          osc2.connect(filter);
-          filter.connect(gain);
-          gain.connect(ctx.destination);
-          osc1.start();
-          osc2.start();
-
-          audioCtxRef.current = ctx;
-          gainRef.current = gain;
-        } else {
-          audioCtxRef.current.resume();
-          if (gainRef.current) gainRef.current.gain.value = 0.028;
+        if (PROFILE.audioUrl) {
+          if (!audioElRef.current) {
+            const el = new Audio(PROFILE.audioUrl);
+            el.loop = true;
+            el.preload = 'none';
+            el.volume = 0;
+            audioElRef.current = el;
+          }
+          const el = audioElRef.current;
+          el.volume = 0;
+          await el.play();
+          setSoundOn(true);
+          fadeTimerRef.current = window.setInterval(() => {
+            if (el.volume < targetVol - 0.03) {
+              el.volume = Math.min(targetVol, el.volume + 0.04);
+            } else {
+              el.volume = targetVol;
+              clearFade();
+            }
+          }, 55);
+          return;
         }
-        setSoundOn(true);
+      } catch {
+        // No custom audio file placed at public/audio/theme.mp3 yet — fall back smoothly
+        audioElRef.current?.pause();
+      }
+      try {
+        startSynthFallback();
       } catch {
         setSoundOn(false);
       }
     } else {
+      if (audioElRef.current && !audioElRef.current.paused) {
+        const el = audioElRef.current;
+        fadeTimerRef.current = window.setInterval(() => {
+          if (el.volume > 0.04) {
+            el.volume = Math.max(0, el.volume - 0.05);
+          } else {
+            el.volume = 0;
+            el.pause();
+            clearFade();
+          }
+        }, 45);
+      }
       if (gainRef.current) gainRef.current.gain.value = 0;
       audioCtxRef.current?.suspend();
       setSoundOn(false);
