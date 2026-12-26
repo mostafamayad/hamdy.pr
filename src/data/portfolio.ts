@@ -71,9 +71,9 @@ export const PROFILE = {
   phone: '+20 104 190 5960',
   handle: '@hamdy_fayed69',
   tiktokHandle: '@hamdy_172',
-  /** Place a custom audio file at `public/audio/theme.mp3` (or put a direct audio URL here) */
-  audioUrl: './audio/theme.mp3',
-  audioVolume: 0.3,
+  /** Place a custom audio file at `public/audio/theme.mp3` (attenuated to 30% in the file itself for iOS Safari) */
+  audioUrl: './audio/theme.mp3?v=30',
+  audioVolume: 1,
   yearsExp: '5+ Years',
   projectsCompleted: '140+ Shoots & Cuts',
   bioLead:
