@@ -93,7 +93,7 @@ export function Hero({
 
         ctx.beginPath();
         ctx.strokeStyle = isHeroLine
-          ? 'rgba(232, 168, 72, 0.14)'
+          ? 'rgba(236, 232, 223, 0.13)'
           : `rgba(255, 255, 255, ${0.02 + Math.sin(norm * Math.PI) * 0.048})`;
         ctx.lineWidth = isHeroLine ? 1.5 : 1;
 

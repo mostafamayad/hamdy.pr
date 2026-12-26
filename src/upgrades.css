@@ -43,7 +43,7 @@
   width: min(760px, 90vw);
   height: min(360px, 42vh);
   transform: translate(-50%, -50%);
-  background: radial-gradient(ellipse at center, rgba(232, 168, 72, 0.18) 0%, transparent 66%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--acid) 16%, transparent) 0%, transparent 66%);
   filter: blur(48px);
   pointer-events: none;
 }
@@ -96,7 +96,7 @@
   padding: 0.24em 0.46em 0.18em;
   margin: -0.22em -0.34em -0.14em;
   color: var(--acid);
-  text-shadow: 0 0 32px rgba(232, 168, 72, 0.52), 0 10px 26px rgba(0, 0, 0, 0.72);
+  text-shadow: 0 0 28px var(--lut-glow, rgba(236, 232, 223, 0.4)), 0 10px 26px rgba(0, 0, 0, 0.72);
   white-space: nowrap;
   display: inline-block;
   overflow: visible;
@@ -125,7 +125,7 @@
   margin-top: -0.45em;
   border-radius: 99px;
   background: linear-gradient(90deg, transparent 0%, var(--acid) 22%, var(--acid) 86%, transparent 100%);
-  box-shadow: 0 0 14px rgba(232, 168, 72, 0.7);
+  box-shadow: 0 0 14px var(--lut-glow, rgba(236, 232, 223, 0.55));
   transform-origin: left center;
   transform: scaleX(0) rotate(-1.5deg);
 }
@@ -2022,13 +2022,13 @@
   }
   .sig-intro-glow {
     filter: none;
-    background: radial-gradient(ellipse at center, rgba(232, 168, 72, 0.2) 0%, transparent 62%);
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--acid) 18%, transparent) 0%, transparent 62%);
   }
   .sig-ink-full {
-    text-shadow: 0 0 14px rgba(232, 168, 72, 0.42);
+    text-shadow: 0 0 14px var(--lut-glow, rgba(236, 232, 223, 0.36));
   }
   .sig-swash-line {
-    box-shadow: 0 0 8px rgba(232, 168, 72, 0.5);
+    box-shadow: 0 0 8px var(--lut-glow, rgba(236, 232, 223, 0.45));
   }
   .flying-signature {
     will-change: transform;

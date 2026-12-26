@@ -63,7 +63,7 @@ function createFrontBezelTexture(): THREE.CanvasTexture {
     const isMajor = i % 6 === 0;
     const r0 = isMajor ? 332 : 344;
     const r1 = 362;
-    ctx.strokeStyle = isMajor ? 'rgba(232,168,72,0.88)' : 'rgba(255,255,255,0.28)';
+    ctx.strokeStyle = isMajor ? 'rgba(236,232,223,0.92)' : 'rgba(255,255,255,0.28)';
     ctx.lineWidth = isMajor ? 3.5 : 1.6;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
@@ -98,7 +98,7 @@ function createFrontBezelTexture(): THREE.CanvasTexture {
   };
 
   drawArcText('HAMDY FAYED · CINE PRIME', 408, -Math.PI / 2, '#ffffff', 34);
-  drawArcText('35MM  T1.4  Ø77  ASPHERICAL', 408, Math.PI / 2, '#f5be5b', 32);
+  drawArcText('35MM  T1.4  Ø77  ASPHERICAL', 408, Math.PI / 2, '#ece8df', 32);
 
   // Inner aperture scale stops
   const stops = ['1.4', '2', '2.8', '4', '5.6', '8', '11', '16'];
@@ -108,7 +108,7 @@ function createFrontBezelTexture(): THREE.CanvasTexture {
     ctx.translate(cx + Math.cos(a) * 454, cy + Math.sin(a) * 454);
     ctx.rotate(a + Math.PI / 2);
     ctx.font = '600 22px "IBM Plex Mono", monospace';
-    ctx.fillStyle = i === 0 ? '#e8a848' : 'rgba(255,255,255,0.58)';
+    ctx.fillStyle = i === 0 ? '#ece8df' : 'rgba(255,255,255,0.58)';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(st, 0, 0);
@@ -203,8 +203,8 @@ export function HeroSculpture({ paused = false }: { paused?: boolean }) {
 
     addSoftbox(11, 2.8, 0xffffff, [0, 5.2, 3.2]);
     addSoftbox(6, 4.0, 0xf0f7ff, [-4.8, 2.4, 3.4]);
-    addSoftbox(7, 2.4, 0xf4c475, [4.6, -1.6, 3.2]);
-    addSoftbox(8, 2.0, 0x8fd6e8, [-3.6, -3.2, 3.0]);
+    addSoftbox(7, 2.4, 0xedeae2, [4.6, -1.6, 3.2]);
+    addSoftbox(8, 2.0, 0xd8dee6, [-3.6, -3.2, 3.0]);
     addSoftbox(12, 2.0, 0xffffff, [0, -5.0, 0.8]);
     addSoftbox(10, 4.0, 0xd8d8d0, [0, 0.2, 6.2]);
 
@@ -224,11 +224,11 @@ export function HeroSculpture({ paused = false }: { paused?: boolean }) {
     fillLight.position.set(-4.0, 1.5, 4.5);
     scene.add(fillLight);
 
-    const amberRim = new THREE.PointLight(0xe8a848, 28, 16);
+    const amberRim = new THREE.PointLight(0xf0ece4, 26, 16);
     amberRim.position.set(2.8, -2.0, 3.2);
     scene.add(amberRim);
 
-    const tealRim = new THREE.PointLight(0x64b5c6, 22, 16);
+    const tealRim = new THREE.PointLight(0xcdd6e0, 20, 16);
     tealRim.position.set(-3.0, 2.2, 2.8);
     scene.add(tealRim);
 
@@ -260,11 +260,11 @@ export function HeroSculpture({ paused = false }: { paused?: boolean }) {
     });
 
     const amberMetalMat = new THREE.MeshStandardMaterial({
-      color: 0xf2b552,
-      metalness: 0.84,
-      roughness: 0.18,
-      emissive: 0x8a5409,
-      emissiveIntensity: 0.55,
+      color: 0xedeae2,
+      metalness: 0.92,
+      roughness: 0.14,
+      emissive: 0x45433f,
+      emissiveIntensity: 0.35,
     });
 
     const bladeMat = new THREE.MeshStandardMaterial({

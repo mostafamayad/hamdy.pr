@@ -40,8 +40,8 @@ export function HeroFloatingIcons() {
         <svg viewBox="0 0 56 40" className="pro-glyph-svg" fill="none">
           <rect x="4" y="10" width="34" height="24" rx="4" stroke="currentColor" strokeWidth="2.1" />
           <path d="M10 10V7.5A2.5 2.5 0 0 1 12.5 5h12A2.5 2.5 0 0 1 27 7.5V10" stroke="currentColor" strokeWidth="2.1" />
-          <circle cx="21" cy="22" r="7.5" stroke="#e8a848" strokeWidth="2.2" />
-          <circle cx="21" cy="22" r="3.2" fill="#e8a848" opacity="0.85" />
+          <circle cx="21" cy="22" r="7.5" stroke="var(--acid)" strokeWidth="2.2" />
+          <circle cx="21" cy="22" r="3.2" fill="var(--acid)" opacity="0.85" />
           <path d="M38 17l13-6v22l-13-6V17z" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
           <circle cx="10.5" cy="15.5" r="1.8" fill="#ff4d4f" />
         </svg>
@@ -52,9 +52,9 @@ export function HeroFloatingIcons() {
       <div className="hero-emblem pro-tile tile-iris" data-depth="1.15">
         <svg viewBox="0 0 48 48" className="pro-glyph-svg" fill="none">
           <circle cx="24" cy="24" r="18" stroke="currentColor" strokeWidth="2" />
-          <circle cx="24" cy="24" r="13.5" stroke="#e8a848" strokeWidth="1.2" opacity="0.6" strokeDasharray="2.5 3.5" />
-          <path d="M24 6.5l7.5 14M38 14l-14 7.5M40.5 30l-14-7.5M30 40.5l-7.5-14M14 40l7.5-14M7.5 28l14-7.5M12 10.5l14 7.5" stroke="#e8a848" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="24" cy="24" r="5" fill="#131211" stroke="#e8a848" strokeWidth="1.8" />
+          <circle cx="24" cy="24" r="13.5" stroke="var(--acid)" strokeWidth="1.2" opacity="0.6" strokeDasharray="2.5 3.5" />
+          <path d="M24 6.5l7.5 14M38 14l-14 7.5M40.5 30l-14-7.5M30 40.5l-7.5-14M14 40l7.5-14M7.5 28l14-7.5M12 10.5l14 7.5" stroke="var(--acid)" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="24" cy="24" r="5" fill="#131211" stroke="var(--acid)" strokeWidth="1.8" />
         </svg>
         <span className="tile-micro">T1.4 PRIME</span>
       </div>

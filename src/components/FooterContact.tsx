@@ -106,7 +106,7 @@ export function FooterContact() {
       const rect = canvas.getBoundingClientRect();
       ctx.clearRect(0, 0, rect.width, rect.height);
       for (const p of particles) {
-        ctx.fillStyle = p.isAccent ? '#e8a848' : '#f7f7f2';
+        ctx.fillStyle = p.isAccent ? getComputedStyle(document.documentElement).getPropertyValue('--acid').trim() || '#ece8df' : '#f7f7f2';
         ctx.fillRect(p.tx - p.size / 2, p.ty - p.size / 2, p.size, p.size);
       }
     };
@@ -149,7 +149,7 @@ export function FooterContact() {
           p.vy = 0;
         }
 
-        ctx.fillStyle = p.isAccent ? '#e8a848' : '#f7f7f2';
+        ctx.fillStyle = p.isAccent ? getComputedStyle(document.documentElement).getPropertyValue('--acid').trim() || '#ece8df' : '#f7f7f2';
         ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
       }
 

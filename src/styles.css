@@ -1,16 +1,17 @@
 :root {
   --bg: #0b0a09;
   --surface: #121212;
-  --acid: #e8a848;
-  --acid-hover: #f4c475;
+  --acid: #ece8df;
+  --acid-hover: #ffffff;
   --accent: var(--acid);
   --violet: #64b5c6;
   --cream: #f3efe6;
   --cream-ink: #0a0a0a;
   --cream-muted: #535353;
-  --olive: #8c5e1a;
-  --olive-bright: #b87b1e;
-  --olive-dark: #6b4510;
+  --olive: #5c5852;
+  --olive-bright: #7d7870;
+  --olive-dark: #36332f;
+  --lut-glow: rgba(236, 232, 223, 0.38);
   --text: #fafafa;
   --text-soft: #c6c8c6;
   --muted: #a8a8a8;

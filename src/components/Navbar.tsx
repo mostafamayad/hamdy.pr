@@ -49,9 +49,9 @@ export function Navbar({ onOpenContact }: { onOpenContact: () => void }) {
             <svg width="80" height="34" viewBox="0 0 104 44" fill="none" aria-hidden="true">
               {/* Geometric H */}
               <path d="M4 4h10v14h15V4h10v36H29V26H14v14H4V4z" fill="#FFFFFF" />
-              <rect x="17.5" y="19" width="8" height="6" rx="1" fill="#e8a848" />
-              {/* Amber separator dot */}
-              <circle cx="48.5" cy="35.5" r="4" fill="#e8a848" />
+              <rect x="17.5" y="19" width="8" height="6" rx="1" fill="var(--acid)" />
+              {/* Accent separator dot */}
+              <circle cx="48.5" cy="35.5" r="4" fill="var(--acid)" />
               {/* Geometric F */}
               <path d="M58 4h32v9H68v7h19v8.5H68V40H58V4z" fill="#FFFFFF" />
             </svg>

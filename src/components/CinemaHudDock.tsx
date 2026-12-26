@@ -74,7 +74,7 @@ const REEL_SECTIONS = [
 ];
 
 export function CinemaHudDock({ onOpenBooking }: { onOpenBooking: () => void }) {
-  const [lut, setLut] = useState<FilmLutId>('kodak');
+  const [lut, setLut] = useState<FilmLutId>('silver');
   const [open, setOpen] = useState(false);
   const [reel, setReel] = useState(REEL_SECTIONS[0].code);
   const [tc, setTc] = useState('00:00:00:00');

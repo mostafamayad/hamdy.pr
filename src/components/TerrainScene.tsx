@@ -44,7 +44,7 @@ export function TerrainScene({
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const cBase = new THREE.Color(0x889088);
-    const cRoad = new THREE.Color(0xe8a848);
+    const cRoad = new THREE.Color(0xece8df);
     const cDim = new THREE.Color(0x282c28);
 
     const roadX = (z: number) => Math.sin(z * 0.14) * 3.8 + Math.cos(z * 0.07) * 1.4;
@@ -97,7 +97,7 @@ export function TerrainScene({
     [1.6, 2.9, 4.3].forEach((radius, i) => {
       const rGeo = new THREE.TorusGeometry(radius, 0.035, 10, 96);
       const rMat = new THREE.MeshBasicMaterial({
-        color: i === 0 ? 0xe8a848 : 0xffffff,
+        color: i === 0 ? 0xece8df : 0xffffff,
         transparent: true,
         opacity: i === 0 ? 0.55 : 0.16,
       });
