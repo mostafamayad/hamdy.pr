@@ -24,59 +24,70 @@ export function Hero({
   const [sigKey, setSigKey] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
 
-  // Interactive silk distortion lines bending toward the cursor
+  // Interactive silk distortion lines — paused off-screen & ultra-light on mobile
   useEffect(() => {
     const canvas = waveCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const isMobile = window.innerWidth <= 820 || window.matchMedia('(pointer: coarse)').matches;
     let raf = 0;
+    let isVisible = true;
     let t = 0;
     const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+    const emblemNodes = floatersRef.current
+      ? Array.from(floatersRef.current.querySelectorAll<HTMLElement>('.hero-emblem'))
+      : [];
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.5);
       canvas.width = canvas.clientWidth * dpr;
       canvas.height = canvas.clientHeight * dpr;
     };
     resize();
 
     const onMove = (e: PointerEvent) => {
+      if (isMobile) return;
       mouse.tx = e.clientX / window.innerWidth;
       mouse.ty = e.clientY / window.innerHeight;
 
-      // Subtle parallax on frameless floating filmmaking emblems
-      if (floatersRef.current) {
+      if (emblemNodes.length) {
         const nx = (mouse.tx - 0.5) * 28;
         const ny = (mouse.ty - 0.5) * 20;
-        const items = floatersRef.current.querySelectorAll<HTMLElement>('.hero-emblem');
-        items.forEach((el, i) => {
+        for (let i = 0; i < emblemNodes.length; i++) {
+          const el = emblemNodes[i];
           const depth = Number(el.dataset.depth || 1);
           el.style.transform = `translate3d(${nx * depth * (i % 2 === 0 ? 1 : -0.8)}px, ${ny * depth}px, 0)`;
-        });
+        }
       }
     };
 
     window.addEventListener('resize', resize);
-    window.addEventListener('pointermove', onMove, { passive: true });
+    if (!isMobile) window.addEventListener('pointermove', onMove, { passive: true });
+
+    const lines = isMobile ? 10 : 18;
+    const stepX = isMobile ? 64 : 42;
 
     const draw = () => {
-      t += 0.007;
+      if (!isVisible) {
+        raf = 0;
+        return;
+      }
+      t += 0.008;
       mouse.x += (mouse.tx - mouse.x) * 0.05;
       mouse.y += (mouse.ty - mouse.y) * 0.05;
 
       const { width, height } = canvas;
       ctx.clearRect(0, 0, width, height);
 
-      const lines = 26;
       const mx = mouse.x * width;
       const my = mouse.y * height;
 
       for (let i = 0; i < lines; i++) {
         const norm = i / (lines - 1);
-        const baseY = height * (0.04 + norm * 0.92);
-        const isHeroLine = i === 12 || i === 13;
+        const baseY = height * (0.06 + norm * 0.88);
+        const isHeroLine = i === Math.floor(lines / 2);
 
         ctx.beginPath();
         ctx.strokeStyle = isHeroLine
@@ -84,17 +95,16 @@ export function Hero({
           : `rgba(255, 255, 255, ${0.02 + Math.sin(norm * Math.PI) * 0.048})`;
         ctx.lineWidth = isHeroLine ? 1.5 : 1;
 
-        for (let x = 0; x <= width; x += 26) {
+        for (let x = 0; x <= width; x += stepX) {
           const dx = x - mx;
           const dy = baseY - my;
-          const dist = Math.hypot(dx, dy);
-          const pull = Math.exp(-(dist * dist) / (width * width * 0.045)) * 58;
+          const distSq = dx * dx + dy * dy;
+          const pull = isMobile ? 0 : Math.exp(-distSq / (width * width * 0.045)) * 52;
           const y =
             baseY +
-            (x - width * 0.5) * -0.11 +
-            Math.sin(x * 0.0026 + t + i * 0.34) * 30 +
-            Math.cos(x * 0.0014 - t * 0.7 + i * 0.22) * 18 +
-            (dy > 0 ? pull : -pull) * 0.65;
+            (x - width * 0.5) * -0.1 +
+            Math.sin(x * 0.0028 + t + i * 0.36) * 26 +
+            (dy > 0 ? pull : -pull) * 0.6;
           if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
@@ -102,12 +112,21 @@ export function Hero({
       }
       raf = requestAnimationFrame(draw);
     };
-    draw();
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !raf) draw();
+      },
+      { rootMargin: '100px' }
+    );
+    observer.observe(canvas);
 
     return () => {
-      cancelAnimationFrame(raf);
+      observer.disconnect();
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onMove);
+      if (!isMobile) window.removeEventListener('pointermove', onMove);
     };
   }, []);
 
@@ -214,7 +233,7 @@ export function Hero({
           <h1 className="hero-wordmark" aria-label="Portfolio">
             <span className="metallic-text">Portf</span>
             <span className="hero-orb-slot" aria-hidden="true">
-              <HeroSculpture />
+              <HeroSculpture paused={signatureLanded === false} />
             </span>
             <span className="metallic-text">lio</span>
           </h1>

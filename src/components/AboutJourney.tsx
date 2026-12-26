@@ -266,6 +266,8 @@ function FloatingMatrixPortrait({ src, alt }: { src: string; alt: string }) {
   const [dotMode, setDotMode] = useState(false);
 
   useEffect(() => {
+    // Only compute the high-detail dot-matrix when the user toggles Matrix View!
+    if (!dotMode) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -284,10 +286,11 @@ function FloatingMatrixPortrait({ src, alt }: { src: string; alt: string }) {
 
     let dots: Dot[] = [];
     let raf = 0;
+    const isMobile = window.innerWidth <= 820 || window.matchMedia('(pointer: coarse)').matches;
     const mouse = { x: -999, y: -999, active: false };
-    const W = 520;
-    const H = 520;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = isMobile ? 360 : 520;
+    const H = W;
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -308,8 +311,7 @@ function FloatingMatrixPortrait({ src, alt }: { src: string; alt: string }) {
       octx.drawImage(img, dx, dy, dw, dh);
       const data = octx.getImageData(0, 0, W, H).data;
 
-      // High-density 4px micro-dot matrix (~14,000 crisp dots vs ~2,000 chunky ones!)
-      const step = 4;
+      const step = isMobile ? 5 : 4;
       dots = [];
       for (let y = 0; y < H; y += step) {
         for (let x = 0; x < W; x += step) {
@@ -451,7 +453,7 @@ function FloatingMatrixPortrait({ src, alt }: { src: string; alt: string }) {
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerleave', onLeave);
     };
-  }, [src]);
+  }, [src, dotMode]);
 
   return (
     <div

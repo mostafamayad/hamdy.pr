@@ -7,12 +7,14 @@ export function FooterContact() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [copied, setCopied] = useState(false);
 
-  // Architectural Particle Dot-Matrix "LET'S TALK." canvas with spring physics
+  // Architectural Particle Dot-Matrix "LET'S TALK." — lazy-starts on scroll & sleeps when settled
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const isMobile = window.innerWidth <= 820 || window.matchMedia('(pointer: coarse)').matches;
 
     interface Particle {
       x: number;
@@ -27,14 +29,16 @@ export function FooterContact() {
 
     let particles: Particle[] = [];
     let raf = 0;
+    let isVisible = false;
+    let settled = false;
     let mouse = { x: -9999, y: -9999 };
     let assembled = false;
 
     const init = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(320, Math.floor(rect.width));
-      const h = Math.max(130, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.5);
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(120, Math.floor(rect.height));
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -59,93 +63,165 @@ export function FooterContact() {
       const periodSize = Math.max(12, fontSize * 0.17);
 
       const data = octx.getImageData(0, 0, w, h).data;
-      const gap = w < 640 ? 4.5 : 6;
+      const gap = isMobile ? 6 : 7;
       particles = [];
 
-      for (let y = 0; y < h; y += Math.floor(gap)) {
-        for (let x = 0; x < w; x += Math.floor(gap)) {
+      for (let y = 0; y < h; y += gap) {
+        for (let x = 0; x < w; x += gap) {
           const alpha = data[(y * w + x) * 4 + 3];
           if (alpha > 155) {
             particles.push({
-              x: x + (Math.random() - 0.5) * (assembled ? 20 : 280),
-              y: y + (Math.random() - 0.5) * (assembled ? 20 : 220),
+              x: isMobile || assembled ? x : x + (Math.random() - 0.5) * 180,
+              y: isMobile || assembled ? y : y + (Math.random() - 0.5) * 140,
               tx: x,
               ty: y,
               vx: 0,
               vy: 0,
               isAccent: false,
-              size: w < 640 ? 1.85 : 2.3,
+              size: isMobile ? 2.1 : 2.5,
             });
           }
         }
       }
 
-      for (let dy = -periodSize / 2; dy <= periodSize / 2; dy += Math.max(4, gap * 0.85)) {
-        for (let dx = -periodSize / 2; dx <= periodSize / 2; dx += Math.max(4, gap * 0.85)) {
+      for (let dy = -periodSize / 2; dy <= periodSize / 2; dy += Math.max(5, gap)) {
+        for (let dx = -periodSize / 2; dx <= periodSize / 2; dx += Math.max(5, gap)) {
           particles.push({
-            x: periodX + dx + (Math.random() - 0.5) * 180,
-            y: periodY + dy + (Math.random() - 0.5) * 140,
+            x: isMobile || assembled ? periodX + dx : periodX + dx + (Math.random() - 0.5) * 120,
+            y: isMobile || assembled ? periodY + dy : periodY + dy + (Math.random() - 0.5) * 90,
             tx: periodX + dx,
             ty: periodY + dy,
             vx: 0,
             vy: 0,
             isAccent: true,
-            size: w < 640 ? 2.2 : 2.9,
+            size: isMobile ? 2.4 : 3.0,
           });
         }
       }
       assembled = true;
+      settled = false;
+    };
+
+    const drawStatic = () => {
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      for (const p of particles) {
+        ctx.fillStyle = p.isAccent ? '#e8a848' : '#f7f7f2';
+        ctx.fillRect(p.tx - p.size / 2, p.ty - p.size / 2, p.size, p.size);
+      }
     };
 
     const tick = () => {
+      if (!isVisible) {
+        raf = 0;
+        return;
+      }
       const rect = canvas.getBoundingClientRect();
       ctx.clearRect(0, 0, rect.width, rect.height);
 
+      let moving = false;
       for (const p of particles) {
-        const dx = p.x - mouse.x;
-        const dy = p.y - mouse.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 88 && dist > 0) {
-          const force = (88 - dist) / 88;
-          p.vx += (dx / dist) * force * 5.6;
-          p.vy += (dy / dist) * force * 5.6;
+        if (!isMobile) {
+          const dx = p.x - mouse.x;
+          const dy = p.y - mouse.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 88 && dist > 0) {
+            const force = (88 - dist) / 88;
+            p.vx += (dx / dist) * force * 5.6;
+            p.vy += (dy / dist) * force * 5.6;
+            moving = true;
+          }
         }
-        p.vx += (p.tx - p.x) * 0.085;
-        p.vy += (p.ty - p.y) * 0.085;
-        p.vx *= 0.82;
-        p.vy *= 0.82;
-        p.x += p.vx;
-        p.y += p.vy;
+        const rx = p.tx - p.x;
+        const ry = p.ty - p.y;
+        if (Math.abs(rx) > 0.25 || Math.abs(ry) > 0.25 || Math.abs(p.vx) > 0.2 || Math.abs(p.vy) > 0.2) {
+          p.vx += rx * 0.1;
+          p.vy += ry * 0.1;
+          p.vx *= 0.8;
+          p.vy *= 0.8;
+          p.x += p.vx;
+          p.y += p.vy;
+          moving = true;
+        } else {
+          p.x = p.tx;
+          p.y = p.ty;
+          p.vx = 0;
+          p.vy = 0;
+        }
 
         ctx.fillStyle = p.isAccent ? '#e8a848' : '#f7f7f2';
         ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
       }
 
-      raf = requestAnimationFrame(tick);
+      if (moving) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        settled = true;
+        raf = 0;
+      }
     };
 
-    init();
-    tick();
+    const kick = () => {
+      if (isVisible && !raf) {
+        settled = false;
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          if (!assembled) {
+            init();
+            if (isMobile) {
+              drawStatic();
+              settled = true;
+            } else {
+              kick();
+            }
+          } else if (!settled) {
+            kick();
+          }
+        }
+      },
+      { rootMargin: '120px' }
+    );
+    observer.observe(canvas);
 
     const onMove = (e: PointerEvent) => {
+      if (isMobile) return;
       const rect = canvas.getBoundingClientRect();
       mouse.x = e.clientX - rect.left;
       mouse.y = e.clientY - rect.top;
+      kick();
     };
     const onLeave = () => {
       mouse.x = -9999;
       mouse.y = -9999;
+      kick();
+    };
+    const onResize = () => {
+      if (!assembled) return;
+      init();
+      if (isMobile) drawStatic();
+      else kick();
     };
 
-    canvas.addEventListener('pointermove', onMove);
-    canvas.addEventListener('pointerleave', onLeave);
-    window.addEventListener('resize', init);
+    if (!isMobile) {
+      canvas.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerleave', onLeave);
+    }
+    window.addEventListener('resize', onResize);
 
     return () => {
-      cancelAnimationFrame(raf);
-      canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('pointerleave', onLeave);
-      window.removeEventListener('resize', init);
+      observer.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+      if (!isMobile) {
+        canvas.removeEventListener('pointermove', onMove);
+        canvas.removeEventListener('pointerleave', onLeave);
+      }
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 

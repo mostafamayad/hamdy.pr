@@ -202,24 +202,32 @@ export function App() {
           sigAnchorRef={heroSigRef}
           signatureLanded={introPhase === 'done'}
         />
-        <Projects
-          projects={projects}
-          selectedProject={selectedProject}
-          onSelectProject={setSelectedProject}
-          onOpenBooking={() => setBookingOpen(true)}
-        />
-        <ContactSheet projects={projects} onSelectProject={setSelectedProject} />
-        <AboutJourney onOpenCV={() => setCvOpen(true)} />
-        <Services projects={projects} onSelectProject={setSelectedProject} />
-        <ExperienceAndGear
-          projects={projects}
-          onOpenCV={() => setCvOpen(true)}
-          onSelectProject={setSelectedProject}
-        />
+        {introPhase === 'done' && (
+          <>
+            <Projects
+              projects={projects}
+              selectedProject={selectedProject}
+              onSelectProject={setSelectedProject}
+              onOpenBooking={() => setBookingOpen(true)}
+            />
+            <ContactSheet projects={projects} onSelectProject={setSelectedProject} />
+            <AboutJourney onOpenCV={() => setCvOpen(true)} />
+            <Services projects={projects} onSelectProject={setSelectedProject} />
+            <ExperienceAndGear
+              projects={projects}
+              onOpenCV={() => setCvOpen(true)}
+              onSelectProject={setSelectedProject}
+            />
+          </>
+        )}
       </main>
-      <FooterContact />
-      <CinemaHudDock onOpenBooking={() => setBookingOpen(true)} />
-      <FloatingWhatsApp />
+      {introPhase === 'done' && (
+        <>
+          <FooterContact />
+          <CinemaHudDock onOpenBooking={() => setBookingOpen(true)} />
+          <FloatingWhatsApp />
+        </>
+      )}
       <CVModal open={cvOpen} onClose={() => setCvOpen(false)} cv={cvData} />
       <BookingModal open={bookingOpen} onClose={() => setBookingOpen(false)} />
     </>

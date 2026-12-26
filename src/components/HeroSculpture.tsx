@@ -147,8 +147,10 @@ function createApertureBladeGeometry(): THREE.ExtrudeGeometry {
  * Replaces the second 'o' in "Portfolio" with crisp knurled barrels, engraved bezel,
  * 9-blade breathing iris diaphragm, and anti-reflective multi-coated optical glass.
  */
-export function HeroSculpture() {
+export function HeroSculpture({ paused = false }: { paused?: boolean }) {
   const mountRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -159,12 +161,13 @@ export function HeroSculpture() {
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
     camera.position.set(0, 0, 5.25);
 
+    const isMobile = window.innerWidth <= 820 || window.matchMedia('(pointer: coarse)').matches;
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobile,
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.32;
     container.appendChild(renderer.domElement);
@@ -290,20 +293,23 @@ export function HeroSculpture() {
       new THREE.Vector2(0.82, 0.44),
       new THREE.Vector2(0.82, 0.12),
     ];
-    const barrelGeo = new THREE.LatheGeometry(profilePts, 96);
+    // Lathe profile & materials (lighter segments on mobile phones for silky FPS)
+    const latheSegs = isMobile ? 48 : 80;
+    const torusSegs = isMobile ? 48 : 80;
+    const barrelGeo = new THREE.LatheGeometry(profilePts, latheSegs);
     barrelGeo.rotateX(Math.PI / 2);
     const barrel = new THREE.Mesh(barrelGeo, anodizedMat);
     lensGroup.add(barrel);
 
     // 2. Knurled Tactile Focus Grip Ring
-    const gripGeo = new THREE.CylinderGeometry(1.195, 1.195, 0.36, 96, 1, true);
+    const gripGeo = new THREE.CylinderGeometry(1.195, 1.195, 0.36, latheSegs, 1, true);
     gripGeo.rotateX(Math.PI / 2);
     const grip = new THREE.Mesh(gripGeo, knurledMat);
     grip.position.z = 0.06;
     lensGroup.add(grip);
 
     // 3. Machined Brushed-Chrome Rear Mount Collar
-    const rearRingGeo = new THREE.TorusGeometry(1.1, 0.026, 20, 96);
+    const rearRingGeo = new THREE.TorusGeometry(1.1, 0.026, 14, torusSegs);
     const rearRing = new THREE.Mesh(rearRingGeo, brushedChromeMat);
     rearRing.position.z = -0.32;
     lensGroup.add(rearRing);
@@ -453,10 +459,22 @@ export function HeroSculpture() {
     window.addEventListener('resize', setSize);
 
     let raf = 0;
+    let isVisible = true;
     const clock = new THREE.Clock();
 
-    const animate = () => {
+    // On mobile, skip redundant per-frame point-light updates & use smooth low-cost rotation
+    let lastRender = 0;
+    const minFrameGap = isMobile ? 33 : 0; // ~30fps cap on phones saves battery & stops stutter
+
+    const animate = (now = 0) => {
+      if (!isVisible) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(animate);
+      if (pausedRef.current) return;
+      if (minFrameGap && now - lastRender < minFrameGap) return;
+      lastRender = now;
       const t = clock.getElapsedTime();
 
       // Smooth luxury turntable sway + mouse follow
@@ -475,16 +493,28 @@ export function HeroSculpture() {
         blade.rotation.z = 0.4 + apertureSwing * 0.9;
       });
 
-      // Subtle floating optic light shimmer
-      amberRim.position.x = Math.cos(t * 0.7) * 3.0;
-      amberRim.position.y = Math.sin(t * 0.55) * 2.2;
+      if (!isMobile) {
+        amberRim.position.x = Math.cos(t * 0.7) * 3.0;
+        amberRim.position.y = Math.sin(t * 0.55) * 2.2;
+      }
 
       renderer.render(scene, camera);
     };
-    animate();
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !raf) animate();
+      },
+      { rootMargin: '120px' }
+    );
+    observer.observe(container);
+    // Render one crisp initial frame immediately
+    renderer.render(scene, camera);
 
     return () => {
-      cancelAnimationFrame(raf);
+      observer.disconnect();
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', setSize);
       knurlTex.dispose();
@@ -508,15 +538,6 @@ export function HeroSculpture() {
     };
   }, []);
 
-  // Give the lens container a soft optical rim aura against the dark Hero
-  return (
-    <div
-      ref={mountRef}
-      className="hero-orb-webgl"
-      style={{
-        filter: 'drop-shadow(0 0 28px rgba(232,168,72,0.2)) drop-shadow(0 18px 34px rgba(0,0,0,0.75))',
-      }}
-      aria-hidden="true"
-    />
-  );
+  // GPU-friendly container without costly dynamic drop-shadow filters over WebGL
+  return <div ref={mountRef} className="hero-orb-webgl" aria-hidden="true" />;
 }

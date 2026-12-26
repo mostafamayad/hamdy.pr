@@ -17,6 +17,7 @@ export function TerrainScene({
     if (!container) return;
 
     const scene = new THREE.Scene();
+    const isMobile = window.innerWidth <= 820 || window.matchMedia('(pointer: coarse)').matches;
     scene.fog = new THREE.FogExp2(0x060707, 0.048);
 
     const camera = new THREE.PerspectiveCamera(
@@ -28,17 +29,17 @@ export function TerrainScene({
     camera.position.set(0, 3.6, 12);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobile,
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     container.appendChild(renderer.domElement);
 
-    // High-density dotted rolling terrain
-    const cols = 88;
-    const rows = 72;
+    // Optimized dotted rolling terrain (crisp look at ~3× fewer vertex updates)
+    const cols = isMobile ? 32 : 54;
+    const rows = isMobile ? 26 : 42;
     const count = cols * rows;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
@@ -118,24 +119,33 @@ export function TerrainScene({
     window.addEventListener('resize', onResize);
 
     let raf = 0;
+    let isVisible = false;
     let smoothProg = 0;
     const clock = new THREE.Clock();
     const posArr = geo.attributes.position.array as Float32Array;
     const colArr = geo.attributes.color.array as Float32Array;
 
     const render = () => {
+      if (!isVisible) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(render);
       const t = clock.getElapsedTime();
-      smoothProg += (progressRef.current - smoothProg) * 0.06;
+      smoothProg += (progressRef.current - smoothProg) * 0.08;
 
-      const travel = smoothProg * 26 + t * 0.9;
+      const travel = smoothProg * 26 + t * 0.85;
       let i = 0;
+      const xStep = isMobile ? 1.05 : 0.72;
+      const zStep = isMobile ? 1.15 : 0.88;
       for (let r = 0; r < rows; r++) {
-        const zLocal = -r * 0.72 + 10;
+        const zLocal = -r * zStep + 10;
         const zWorld = zLocal - travel;
         const rCenter = roadX(zWorld);
         for (let c = 0; c < cols; c++) {
-          const x = (c - cols / 2) * 0.62;
+          const x = (c - cols / 2) * xStep;
+          posArr[i * 3] = x;
+          posArr[i * 3 + 2] = zLocal;
           const dist = Math.abs(x - rCenter);
           const roadMask = Math.exp(-(dist * dist) / 2.2);
           const hill =
@@ -178,10 +188,19 @@ export function TerrainScene({
 
       renderer.render(scene, camera);
     };
-    render();
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !raf) render();
+      },
+      { rootMargin: '150px' }
+    );
+    observer.observe(container);
 
     return () => {
-      cancelAnimationFrame(raf);
+      observer.disconnect();
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
       geo.dispose();
       mat.dispose();

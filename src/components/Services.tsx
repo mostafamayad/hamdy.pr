@@ -26,24 +26,39 @@ export function Services({
   const histRef = useRef<HTMLCanvasElement>(null);
   const padDragRef = useRef(false);
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+
   const editClips = projects.length >= 3 ? [projects[0], projects[Math.min(3, projects.length - 1)], projects[Math.min(2, projects.length - 1)]] : projects;
   const currentReel = editClips[reelIdx % Math.max(1, editClips.length)] || projects[0];
   const fashionRef = projects[1] || projects[0];
 
-  // Auto-play timeline
+  // Pause timeline timer completely when Services section is off-screen
   useEffect(() => {
-    if (!playing) return;
+    const el = sectionRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '120px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  // Auto-play timeline (only when visible!)
+  useEffect(() => {
+    if (!playing || !inView) return;
     const id = window.setInterval(() => {
       setPlayhead((p) => {
         if (p >= 99) {
           setReelIdx((r) => (r + 1) % editClips.length);
           return 0;
         }
-        return p + 0.85;
+        return p + 1.4;
       });
-    }, 60);
+    }, 100);
     return () => window.clearInterval(id);
-  }, [playing, editClips.length]);
+  }, [playing, inView, editClips.length]);
 
   // Real animated audio waveform canvas for Track A1
   useEffect(() => {
@@ -164,7 +179,7 @@ export function Services({
   const timecode = `01:04:${String(sec).padStart(2, '0')}:${String(frm).padStart(2, '0')}`;
 
   return (
-    <section id="services" className="services-section">
+    <section id="services" ref={sectionRef} className="services-section">
       <div className="container">
         <div style={{ marginBottom: 'clamp(28px, 4vh, 52px)' }}>
           <span className="eyebrow-script">What I offer</span>
