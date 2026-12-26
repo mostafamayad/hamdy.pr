@@ -68,7 +68,7 @@ export const PROFILE = {
   location: 'Cairo, Egypt',
   availability: 'Available for freelance & commercial bookings · 2026',
   email: 'hamdy.fayed@studio.com',
-  phone: '+20 102 989 5895',
+  phone: '+20 104 190 5960',
   handle: '@hamdy_fayed69',
   tiktokHandle: '@hamdy_172',
   /** Place a custom audio file at `public/audio/theme.mp3` (or put a direct audio URL here) */
@@ -521,7 +521,7 @@ export const CV_DATA = {
   headline: 'Photographer · Cinematographer · Video Editor',
   location: 'Cairo, Egypt',
   email: 'hamdy.fayed@studio.com',
-  phone: '+20 102 989 5895',
+  phone: '+20 104 190 5960',
   website: 'hamdyfayed.studio',
   summary:
     'Detail-obsessed visual storyteller with 5+ years of experience shooting high-contrast commercial photography and editing high-retention films, reels, and music visuals. Combines on-set lighting discipline with DaVinci Resolve film emulation and rhythmic sound design.',

@@ -23,7 +23,7 @@ export function FloatingWhatsApp() {
     >
       <span className="wa-expand-label">
         <strong>WhatsApp</strong>
-        <small>01029895895</small>
+        <small>+20 104 190 5960</small>
       </span>
 
       <span className="wa-core">

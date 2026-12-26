@@ -284,7 +284,7 @@ export function FooterContact() {
             <a href={PROFILE.socials[2].href} target="_blank" rel="noreferrer" className="social-icon" aria-label="Facebook">
               <FacebookIcon size={16} />
             </a>
-            <a href="https://wa.me/201029895895" target="_blank" rel="noreferrer" className="social-icon" aria-label="WhatsApp">
+            <a href="https://wa.me/201041905960" target="_blank" rel="noreferrer" className="social-icon" aria-label="WhatsApp">
               <WhatsAppIcon size={16} />
             </a>
           </div>

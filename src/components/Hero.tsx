@@ -387,7 +387,7 @@ export function Hero({
             <FacebookIcon size={17} />
           </a>
           <a
-            href="https://wa.me/201029895895"
+            href="https://wa.me/201041905960"
             target="_blank"
             rel="noreferrer"
             className="social-icon"
