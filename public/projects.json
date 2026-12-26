@@ -15,7 +15,7 @@
     "role": "Director of Photography & Lead Editor",
     "deliverables": "60s Hero Film + 3× Reels + 24 Stills",
     "duration": "01:04",
-    "cover": "/images/project-automotive.jpg",
+    "cover": "./images/project-automotive.jpg",
     "tools": [
       "DaVinci Resolve",
       "Premiere Pro",
@@ -34,24 +34,24 @@
       {
         "label": "Hero frame",
         "caption": "Hero frame · Wet asphalt wide",
-        "image": "/images/project-automotive.jpg"
+        "image": "./images/project-automotive.jpg"
       },
       {
         "label": "LOG preview",
         "caption": "S-Log3 flat profile · Pre-grade",
-        "image": "/images/project-automotive.jpg",
+        "image": "./images/project-automotive.jpg",
         "filter": "saturate(0.42) contrast(0.74) brightness(0.96)"
       },
       {
         "label": "Noir cut",
         "caption": "Monochrome director cut",
-        "image": "/images/project-automotive.jpg",
+        "image": "./images/project-automotive.jpg",
         "filter": "grayscale(1) contrast(1.22) brightness(0.94)"
       },
       {
         "label": "Anamorphic warmth",
         "caption": "Alternate golden streetlight LUT",
-        "image": "/images/project-automotive.jpg",
+        "image": "./images/project-automotive.jpg",
         "filter": "sepia(0.28) saturate(1.2) contrast(1.06)"
       }
     ]
@@ -72,7 +72,7 @@
     "role": "Photographer & Retoucher",
     "deliverables": "36 Retouched Stills + 30s BTS Reel",
     "duration": "00:32",
-    "cover": "/images/project-fashion.jpg",
+    "cover": "./images/project-fashion.jpg",
     "tools": [
       "Capture One",
       "Photoshop",
@@ -91,24 +91,24 @@
       {
         "label": "Look 01",
         "caption": "Editorial portrait · Hard beam key",
-        "image": "/images/project-fashion.jpg"
+        "image": "./images/project-fashion.jpg"
       },
       {
         "label": "Unretouched",
         "caption": "Flat studio capture · Before contrast",
-        "image": "/images/project-fashion.jpg",
+        "image": "./images/project-fashion.jpg",
         "filter": "saturate(0.5) contrast(0.76) brightness(1.04)"
       },
       {
         "label": "Silver plate",
         "caption": "High-contrast B&W spread",
-        "image": "/images/project-fashion.jpg",
+        "image": "./images/project-fashion.jpg",
         "filter": "grayscale(1) contrast(1.3) brightness(0.92)"
       },
       {
         "label": "Cool matte",
         "caption": "Subtle lifted blacks magazine grade",
-        "image": "/images/project-fashion.jpg",
+        "image": "./images/project-fashion.jpg",
         "filter": "contrast(0.94) brightness(1.06) hue-rotate(-8deg)"
       }
     ]
@@ -129,7 +129,7 @@
     "role": "Filmmaker, Photographer & Colorist",
     "deliverables": "4-Min Short Film + Photo Zine",
     "duration": "04:12",
-    "cover": "/images/project-documentary.jpg",
+    "cover": "./images/project-documentary.jpg",
     "tools": [
       "DaVinci Resolve",
       "Lightroom",
@@ -147,24 +147,24 @@
       {
         "label": "Main still",
         "caption": "Sun shafts over historic alleyway",
-        "image": "/images/project-documentary.jpg"
+        "image": "./images/project-documentary.jpg"
       },
       {
         "label": "S-Log3 flat",
         "caption": "Original camera dynamic range",
-        "image": "/images/project-documentary.jpg",
+        "image": "./images/project-documentary.jpg",
         "filter": "saturate(0.38) contrast(0.72) brightness(1.0)"
       },
       {
         "label": "Amber push",
         "caption": "Sunset warmth color study",
-        "image": "/images/project-documentary.jpg",
+        "image": "./images/project-documentary.jpg",
         "filter": "sepia(0.35) saturate(1.25) contrast(1.08)"
       },
       {
         "label": "Documentary B&W",
         "caption": "Archival street print edition",
-        "image": "/images/project-documentary.jpg",
+        "image": "./images/project-documentary.jpg",
         "filter": "grayscale(1) contrast(1.18)"
       }
     ]
@@ -185,7 +185,7 @@
     "role": "Camera Operator & Lead Video Editor",
     "deliverables": "3-Min Music Video + 5× Loops",
     "duration": "03:18",
-    "cover": "/images/project-music.jpg",
+    "cover": "./images/project-music.jpg",
     "tools": [
       "Premiere Pro",
       "After Effects",
@@ -203,24 +203,24 @@
       {
         "label": "Stage wide",
         "caption": "Silhouette inside volumetric beams",
-        "image": "/images/project-music.jpg"
+        "image": "./images/project-music.jpg"
       },
       {
         "label": "Flat raw",
         "caption": "Pre-grade live stage feed",
-        "image": "/images/project-music.jpg",
+        "image": "./images/project-music.jpg",
         "filter": "saturate(0.4) contrast(0.72) brightness(1.02)"
       },
       {
         "label": "Lime strobe",
         "caption": "Alternate acid-lime visual loop",
-        "image": "/images/project-music.jpg",
+        "image": "./images/project-music.jpg",
         "filter": "hue-rotate(-140deg) saturate(1.15) contrast(1.1)"
       },
       {
         "label": "Grain mono",
         "caption": "Spotify Canvas black & white",
-        "image": "/images/project-music.jpg",
+        "image": "./images/project-music.jpg",
         "filter": "grayscale(1) contrast(1.25)"
       }
     ]
@@ -241,7 +241,7 @@
     "role": "Product Photographer & Motion Editor",
     "deliverables": "20s Launch Film + 16 Macro Stills",
     "duration": "00:22",
-    "cover": "/images/project-product.jpg",
+    "cover": "./images/project-product.jpg",
     "tools": [
       "Photoshop",
       "Lightroom",
@@ -260,24 +260,24 @@
       {
         "label": "Macro hero",
         "caption": "Bottle on wet volcanic stone",
-        "image": "/images/project-product.jpg"
+        "image": "./images/project-product.jpg"
       },
       {
         "label": "Before retouch",
         "caption": "Flat raw capture · Pre-cleanup",
-        "image": "/images/project-product.jpg",
+        "image": "./images/project-product.jpg",
         "filter": "saturate(0.4) contrast(0.74) brightness(1.04)"
       },
       {
         "label": "Emerald sheen",
         "caption": "Campaign alternate color key",
-        "image": "/images/project-product.jpg",
+        "image": "./images/project-product.jpg",
         "filter": "hue-rotate(50deg) saturate(1.18) contrast(1.12)"
       },
       {
         "label": "High key mono",
         "caption": "Print advert silhouette",
-        "image": "/images/project-product.jpg",
+        "image": "./images/project-product.jpg",
         "filter": "grayscale(1) contrast(1.32)"
       }
     ]

@@ -198,7 +198,7 @@ export function AdminPage({
       return;
     }
 
-    const finalCover = form.cover.trim() || autoDriveThumb || '/images/project-automotive.jpg';
+    const finalCover = form.cover.trim() || autoDriveThumb || './images/project-automotive.jpg';
     const tools = toolsText
       .split(',')
       .map((s) => s.trim())

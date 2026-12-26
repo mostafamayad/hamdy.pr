@@ -160,7 +160,7 @@ export function AboutJourney({ onOpenCV }: { onOpenCV: () => void }) {
             {/* Visual Column */}
             <div className="journey-visual">
               {activeStop === 0 && (
-                <FloatingMatrixPortrait src="/images/portrait-hamdy.jpg" alt="Hamdy Fayed" />
+                <FloatingMatrixPortrait src="./images/portrait-hamdy.jpg" alt="Hamdy Fayed" />
               )}
 
               {activeStop === 1 && (

@@ -329,7 +329,7 @@ export function Services({
 
               <div className="photo-sim-stage" style={{ aspectRatio: aspect }}>
                 <img
-                  src="/images/project-fashion.jpg"
+                  src="./images/project-fashion.jpg"
                   alt="Commercial fashion studio lighting simulation"
                   style={{
                     filter: `brightness(${exposure / 100}) contrast(${0.92 + (exposure - 60) * 0.0028}) sepia(${Math.max(0, warmth / 100) * 0.25}) hue-rotate(${Math.min(0, warmth) * 0.25}deg)`,

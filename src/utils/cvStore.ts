@@ -70,7 +70,7 @@ export const DEFAULT_CV: FullCVData = {
   instagram: PROFILE.handle,
   tiktok: PROFILE.tiktokHandle,
   showPhoto: true,
-  photoUrl: '/images/portrait-hamdy.jpg',
+  photoUrl: './images/portrait-hamdy.jpg',
   summary: CV_DATA.summary,
   experience: EXPERIENCE_LIST.map((e) => ({
     id: e.id,
