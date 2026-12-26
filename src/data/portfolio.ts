@@ -85,7 +85,7 @@ export const PROFILE = {
   socials: [
     { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/hamdy_fayed69?knvt=dDltcDN6cGlvcmMz' },
     { id: 'tiktok', label: 'TikTok', href: 'https://www.tiktok.com/@hamdy_172?_r=1&_t=ZS-9CYq8O0F02E' },
-    { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1AZbyiDiQM/?mibextid=wwXIfr' },
+    { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1CcRfMjwRF/?mibextid=wwXIfr' },
   ],
 };
 
