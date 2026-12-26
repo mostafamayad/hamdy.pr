@@ -6,6 +6,13 @@ import {
   SKILLS_LIST,
 } from '../data/portfolio';
 import { type GithubPublishConfig } from './projectsStore';
+import {
+  isValidGithubRepo,
+  safeGetStorage,
+  safeRemoveStorage,
+  safeSetStorage,
+  sanitizeUrl,
+} from './security';
 
 export interface CVExperienceEntry {
   id: string;
@@ -110,26 +117,95 @@ export const DEFAULT_CV: FullCVData = {
   updatedYear: String(new Date().getFullYear()),
 };
 
+export function sanitizeCV(raw: unknown): FullCVData | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const o = raw as Record<string, unknown>;
+  const str = (v: unknown, fb: string) => (typeof v === 'string' ? v : fb);
+  const strArr = (v: unknown, fb: string[]) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : fb;
+
+  const fullName = str(o.fullName, '').trim();
+  if (!fullName) return null;
+
+  const experience = Array.isArray(o.experience)
+    ? o.experience
+        .filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object'))
+        .map((e, i) => ({
+          id: str(e.id, `exp-${i + 1}`),
+          period: str(e.period, ''),
+          role: str(e.role, 'Role'),
+          company: str(e.company, ''),
+          location: str(e.location, ''),
+          summary: str(e.summary, ''),
+          highlights: strArr(e.highlights, []),
+        }))
+    : DEFAULT_CV.experience;
+
+  const education = Array.isArray(o.education)
+    ? o.education
+        .filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object'))
+        .map((ed, i) => ({
+          id: str(ed.id, `edu-${i + 1}`),
+          degree: str(ed.degree, ''),
+          institution: str(ed.institution, ''),
+          period: str(ed.period, ''),
+          note: str(ed.note, ''),
+        }))
+    : DEFAULT_CV.education;
+
+  const skills = Array.isArray(o.skills)
+    ? o.skills
+        .filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object'))
+        .map((sk, i) => ({
+          id: str(sk.id, `sk-${i + 1}`),
+          label: str(sk.label, ''),
+          items: str(sk.items, ''),
+        }))
+    : DEFAULT_CV.skills;
+
+  return {
+    fullName,
+    headline: str(o.headline, DEFAULT_CV.headline),
+    availability: str(o.availability, DEFAULT_CV.availability),
+    location: str(o.location, DEFAULT_CV.location),
+    email: str(o.email, DEFAULT_CV.email),
+    phone: str(o.phone, DEFAULT_CV.phone),
+    website: str(o.website, DEFAULT_CV.website),
+    instagram: str(o.instagram, DEFAULT_CV.instagram),
+    tiktok: str(o.tiktok, DEFAULT_CV.tiktok),
+    showPhoto: typeof o.showPhoto === 'boolean' ? o.showPhoto : DEFAULT_CV.showPhoto,
+    photoUrl:
+      sanitizeUrl(str(o.photoUrl, DEFAULT_CV.photoUrl), { allowDataImage: true }) ||
+      DEFAULT_CV.photoUrl,
+    summary: str(o.summary, DEFAULT_CV.summary),
+    experience,
+    education,
+    skills,
+    software: strArr(o.software, DEFAULT_CV.software),
+    equipment: strArr(o.equipment, DEFAULT_CV.equipment),
+    certifications: strArr(o.certifications, DEFAULT_CV.certifications),
+    exhibitions: strArr(o.exhibitions, DEFAULT_CV.exhibitions),
+    languages: strArr(o.languages, DEFAULT_CV.languages),
+    updatedYear: str(o.updatedYear, DEFAULT_CV.updatedYear),
+  };
+}
+
 export function getLocalDraftCV(): FullCVData | null {
   try {
-    const raw = localStorage.getItem(CV_DRAFT_KEY);
+    const raw = safeGetStorage('local', CV_DRAFT_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && parsed.fullName) {
-      return { ...DEFAULT_CV, ...parsed };
-    }
-    return null;
+    return sanitizeCV(JSON.parse(raw));
   } catch {
     return null;
   }
 }
 
-export function saveLocalDraftCV(cv: FullCVData): void {
-  localStorage.setItem(CV_DRAFT_KEY, JSON.stringify(cv));
+export function saveLocalDraftCV(cv: FullCVData): boolean {
+  return safeSetStorage('local', CV_DRAFT_KEY, JSON.stringify(cv));
 }
 
 export function clearLocalDraftCV(): void {
-  localStorage.removeItem(CV_DRAFT_KEY);
+  safeRemoveStorage('local', CV_DRAFT_KEY);
 }
 
 export async function loadCVData(): Promise<{ cv: FullCVData; source: CVSource }> {
@@ -140,10 +216,8 @@ export async function loadCVData(): Promise<{ cv: FullCVData; source: CVSource }
     const base = import.meta.env.BASE_URL || '/';
     const res = await fetch(`${base}cv.json?v=${Date.now()}`, { cache: 'no-store' });
     if (res.ok) {
-      const parsed = await res.json();
-      if (parsed && typeof parsed === 'object' && parsed.fullName) {
-        return { cv: { ...DEFAULT_CV, ...parsed }, source: 'remote' };
-      }
+      const cleaned = sanitizeCV(await res.json());
+      if (cleaned) return { cv: cleaned, source: 'remote' };
     }
   } catch {
     // fallback cleanly
@@ -167,9 +241,10 @@ export function downloadCVJson(cv: FullCVData): void {
 
 function toBase64Utf8(str: string): string {
   const bytes = new TextEncoder().encode(str);
+  const chunkSize = 0x8000;
   let binary = '';
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
   }
   return btoa(binary);
 }
@@ -178,12 +253,12 @@ export async function publishCVToGithub(
   cv: FullCVData,
   cfg: GithubPublishConfig
 ): Promise<{ commitUrl?: string }> {
-  const repo = cfg.repo.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+  const repo = cfg.repo.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/$/, '');
   const branch = cfg.branch.trim() || 'main';
   const token = cfg.token.trim();
   const filePath = 'public/cv.json';
 
-  if (!repo || !repo.includes('/')) {
+  if (!isValidGithubRepo(repo)) {
     throw new Error('اكتب اسم الريبو بالشكل الصحيح: username/repo-name');
   }
   if (!token) {

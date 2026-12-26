@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   CloudUpload,
@@ -17,6 +17,7 @@ import {
   DEFAULT_CV,
   downloadCVJson,
   publishCVToGithub,
+  sanitizeCV,
   saveLocalDraftCV,
   type CVSource,
   type FullCVData,
@@ -47,6 +48,16 @@ export function AdminCVEditor({
   const photoInputRef = useRef<HTMLInputElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
 
+  // Sync editor fields cleanly if `cv.json` finishes loading asynchronously
+  useEffect(() => {
+    setForm({ ...cv });
+    setSoftwareText(cv.software.join('\n'));
+    setEquipmentText(cv.equipment.join('\n'));
+    setCertsText(cv.certifications.join('\n'));
+    setExhibitionsText(cv.exhibitions.join('\n'));
+    setLanguagesText(cv.languages.join('\n'));
+  }, [cv]);
+
   const linesToArr = (text: string) =>
     text
       .split('\n')
@@ -68,9 +79,13 @@ export function AdminCVEditor({
 
   const handleSave = () => {
     const cleaned = buildCleaned();
-    saveLocalDraftCV(cleaned);
+    const ok = saveLocalDraftCV(cleaned);
+    if (!ok) {
+      showToast('ذاكرة المتصفح ممتلئة! جرّب إزالة صورة كبيرة أو استخدام رابط.', 'err');
+      return;
+    }
     onCVChange(cleaned, 'draft');
-    showToast('تم حفظ جميع بيانات الـ CV محلياً ✓');
+    showToast('تم حفظ جميع بيانات الـ CV وتحديث الموقع ✓');
   };
 
   const handlePublishCV = async () => {
@@ -106,16 +121,18 @@ export function AdminCVEditor({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const parsed = JSON.parse(await file.text());
-      if (!parsed || !parsed.fullName) throw new Error();
-      const merged: FullCVData = { ...DEFAULT_CV, ...parsed };
+      const merged = sanitizeCV(JSON.parse(await file.text()));
+      if (!merged) throw new Error();
       setForm(merged);
       setSoftwareText(merged.software.join('\n'));
       setEquipmentText(merged.equipment.join('\n'));
       setCertsText(merged.certifications.join('\n'));
       setExhibitionsText(merged.exhibitions.join('\n'));
       setLanguagesText(merged.languages.join('\n'));
-      saveLocalDraftCV(merged);
+      if (!saveLocalDraftCV(merged)) {
+        showToast('حجم ملف cv.json أكبر من مساحة حفظ المتصفح.', 'err');
+        return;
+      }
       onCVChange(merged, 'draft');
       showToast('تم استيراد cv.json بنجاح ✓');
     } catch {

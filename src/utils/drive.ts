@@ -3,6 +3,8 @@
  * Supports share links, /file/d/ID/view, open?id=ID, uc?id=ID, thumbnail URLs, or raw IDs.
  */
 
+import { isValidImageFile, sanitizeUrl } from './security';
+
 export function extractDriveFileId(input?: string | null): string | null {
   if (!input) return null;
   const trimmed = input.trim();
@@ -46,12 +48,11 @@ export function getDriveViewUrl(fileId: string): string {
 export function resolveCoverUrl(input: string, width = 1200): string {
   const trimmed = input.trim();
   if (!trimmed) return '';
-  if (trimmed.startsWith('data:') || trimmed.startsWith('/')) return trimmed;
   if (trimmed.includes('drive.google.com') || trimmed.includes('docs.google.com')) {
     const id = extractDriveFileId(trimmed);
     if (id) return getDriveThumbnailUrl(id, width);
   }
-  return trimmed;
+  return sanitizeUrl(trimmed, { allowDataImage: true });
 }
 
 /**
@@ -72,10 +73,15 @@ export function getImageFallback(url: string): string | null {
  */
 export function compressImageToDataUrl(
   file: File,
-  maxWidth = 1280,
-  quality = 0.82
+  maxWidth = 960,
+  quality = 0.76
 ): Promise<string> {
   return new Promise((resolve, reject) => {
+    const check = isValidImageFile(file);
+    if (!check.ok) {
+      reject(new Error(check.error || 'ملف صورة غير صالح.'));
+      return;
+    }
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Failed to read image file.'));
     reader.onload = () => {

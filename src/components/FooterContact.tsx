@@ -3,7 +3,10 @@ import { ArrowUp, Check, Copy, Lock } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from './SocialIcons';
 
-export function FooterContact() {
+export function FooterContact({ cv }: { cv?: { fullName?: string; email?: string; phone?: string } }) {
+  const displayEmail = cv?.email || PROFILE.email;
+  const displayPhone = (cv?.phone || PROFILE.phone).replace(/[^\d]/g, '');
+  const displayName = cv?.fullName || PROFILE.name;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -227,7 +230,7 @@ export function FooterContact() {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(PROFILE.email);
+      await navigator.clipboard.writeText(displayEmail);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -258,8 +261,8 @@ export function FooterContact() {
         </div>
 
         <div className="email-row">
-          <a href={`mailto:${PROFILE.email}`} className="email-display" data-cursor="MAIL">
-            {PROFILE.email}
+          <a href={`mailto:${displayEmail}`} className="email-display" data-cursor="MAIL">
+            {displayEmail}
           </a>
           <button
             type="button"
@@ -284,12 +287,12 @@ export function FooterContact() {
             <a href={PROFILE.socials[2].href} target="_blank" rel="noreferrer" className="social-icon" aria-label="Facebook">
               <FacebookIcon size={16} />
             </a>
-            <a href="https://wa.me/201041905960" target="_blank" rel="noreferrer" className="social-icon" aria-label="WhatsApp">
+            <a href={`https://wa.me/${displayPhone}`} target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="WhatsApp">
               <WhatsAppIcon size={16} />
             </a>
           </div>
 
-          <span className="footer-copy">© 2026 {PROFILE.name} — Photographer &amp; Video Editor</span>
+          <span className="footer-copy">© 2026 {displayName} — Photographer &amp; Video Editor</span>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <a

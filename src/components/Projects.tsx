@@ -20,6 +20,7 @@ import {
   getDriveViewUrl,
   getImageFallback,
 } from '../utils/drive';
+import { sanitizeUrl } from '../utils/security';
 
 type FilterCat = 'all' | 'commercial' | 'photo' | 'film';
 
@@ -360,8 +361,9 @@ function ProjectDetailModal({
   onClose: () => void;
   onNavigate: (dir: 1 | -1) => void;
 }) {
-  const driveId = extractDriveFileId(project.videoUrl);
-  const hasVideo = Boolean(project.videoUrl && project.videoUrl.trim());
+  const safeVideoUrl = sanitizeUrl(project.videoUrl);
+  const driveId = extractDriveFileId(safeVideoUrl);
+  const hasVideo = Boolean(safeVideoUrl);
   const [mode, setMode] = useState<'video' | 'compare' | 'reel' | 'gallery'>(
     hasVideo ? 'video' : 'compare'
   );
@@ -377,26 +379,37 @@ function ProjectDetailModal({
       ? project.gallery
       : [{ label: 'Cover', caption: project.title, image: project.cover }];
 
+  // Reset viewer state ONLY when switching to a DIFFERENT project (never when toggling lightbox!)
   useEffect(() => {
     setFrameIdx(0);
     setSplit(50);
     setReelProg(0);
-    setMode(Boolean(project.videoUrl && project.videoUrl.trim()) ? 'video' : 'compare');
+    setLightbox(false);
+    setMode(Boolean(sanitizeUrl(project.videoUrl)) ? 'video' : 'compare');
+  }, [project.id, project.videoUrl]);
+
+  // Separate effect for body scroll lock & keyboard shortcuts
+  const onCloseRef = useRef(onClose);
+  const onNavRef = useRef(onNavigate);
+  onCloseRef.current = onClose;
+  onNavRef.current = onNavigate;
+
+  useEffect(() => {
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (lightbox) setLightbox(false);
-        else onClose();
+        else onCloseRef.current();
       }
-      if (e.key === 'ArrowRight') onNavigate(1);
-      if (e.key === 'ArrowLeft') onNavigate(-1);
+      if (e.key === 'ArrowRight') onNavRef.current(1);
+      if (e.key === 'ArrowLeft') onNavRef.current(-1);
     };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
     };
-  }, [project.id, project.videoUrl, onClose, onNavigate, lightbox]);
+  }, [lightbox]);
 
   // Simulated Showreel playback loop
   useEffect(() => {
@@ -423,7 +436,7 @@ function ProjectDetailModal({
   const fakeSec = Math.floor((reelProg / 100) * 64);
   const fakeFrames = Math.floor(((reelProg * 24) % 24));
   const timecode = `00:00:${String(fakeSec).padStart(2, '0')}:${String(fakeFrames).padStart(2, '0')}`;
-  const externalVideoHref = driveId ? getDriveViewUrl(driveId) : project.videoUrl;
+  const externalVideoHref = driveId ? getDriveViewUrl(driveId) : safeVideoUrl;
 
   const handleModalImgError = (e: React.SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget;
@@ -500,13 +513,16 @@ function ProjectDetailModal({
                   title={`${project.title} video`}
                   allow="autoplay; fullscreen"
                   allowFullScreen
+                  referrerPolicy="no-referrer"
+                  sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
                   style={{ width: '100%', height: '100%', border: 0, background: '#050505' }}
                 />
               ) : (
                 <video
-                  src={project.videoUrl}
+                  src={safeVideoUrl}
                   poster={project.cover}
                   controls
+                  playsInline
                   style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#050505' }}
                 />
               )}
@@ -690,7 +706,7 @@ function ProjectDetailModal({
               <a
                 href={externalVideoHref}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="pill pill-acid"
               >
                 <ExternalLink size={16} />

@@ -178,6 +178,8 @@ export function Services({
   const frm = Math.floor((playhead * 24) % 24);
   const timecode = `01:04:${String(sec).padStart(2, '0')}:${String(frm).padStart(2, '0')}`;
 
+  if (!currentReel) return null;
+
   return (
     <section id="services" ref={sectionRef} className="services-section">
       <div className="container">

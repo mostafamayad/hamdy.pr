@@ -4,19 +4,57 @@ import {
   EXPERIENCE_LIST,
   GEAR_AND_AWARDS,
   type ExperienceCredential,
+  type ExperienceItem,
   type ProjectItem,
 } from '../data/portfolio';
+import { type FullCVData } from '../utils/cvStore';
 
 export function ExperienceAndGear({
   projects,
+  cv,
   onOpenCV,
   onSelectProject,
 }: {
   projects: ProjectItem[];
+  cv?: FullCVData;
   onOpenCV: () => void;
   onSelectProject: (p: ProjectItem) => void;
 }) {
-  const [openId, setOpenId] = useState<string>(EXPERIENCE_LIST[0].id);
+  // Reflect live CV Experience & Kit edits immediately across the Experience & Gear sections!
+  const experienceList: ExperienceItem[] = cv?.experience?.length
+    ? cv.experience.map((e) => ({
+        id: e.id,
+        period: e.period,
+        role: e.role,
+        company: e.company,
+        location: e.location,
+        description: e.summary,
+        credentialsCount: `${e.highlights.length} highlight${e.highlights.length === 1 ? '' : 's'}`,
+        credentials: e.highlights.map((h) => ({
+          issuer: e.company || 'Highlight',
+          title: h,
+          year: e.period.split('–')[0]?.trim() || '',
+          type: 'Highlight',
+          summary: e.summary,
+          details: [h],
+        })),
+      }))
+    : EXPERIENCE_LIST;
+
+  const gearList = cv
+    ? [
+        {
+          ...GEAR_AND_AWARDS[0],
+          specs: cv.equipment?.length ? cv.equipment : GEAR_AND_AWARDS[0].specs,
+        },
+        {
+          ...GEAR_AND_AWARDS[1],
+          specs: cv.software?.length ? cv.software : GEAR_AND_AWARDS[1].specs,
+        },
+      ]
+    : GEAR_AND_AWARDS;
+
+  const [openId, setOpenId] = useState<string>(experienceList[0]?.id || '');
   const [activeCred, setActiveCred] = useState<ExperienceCredential | null>(null);
   const lightSheetRef = useRef<HTMLElement>(null);
   const darkSheetRef = useRef<HTMLElement>(null);
@@ -76,7 +114,7 @@ export function ExperienceAndGear({
           <div className="dashed-rule-cap" />
 
           <div>
-            {EXPERIENCE_LIST.map((item) => {
+            {experienceList.map((item) => {
               const isOpen = openId === item.id;
               return (
                 <div key={item.id} className={`exp-row ${isOpen ? 'open' : ''}`}>
@@ -172,7 +210,7 @@ export function ExperienceAndGear({
           </div>
 
           <div style={{ borderTop: '1px solid var(--line)' }}>
-            {GEAR_AND_AWARDS.map((item) => (
+            {gearList.map((item) => (
               <div key={item.id} className="gear-row">
                 <span className="meta" style={{ color: 'var(--acid)' }}>
                   {item.meta}

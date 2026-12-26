@@ -1,10 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { CV_DATA, JOURNEY_STOPS, PROFILE, SKILLS_LIST } from '../data/portfolio';
+import { type FullCVData } from '../utils/cvStore';
 import { FacebookIcon, InstagramIcon, TikTokIcon } from './SocialIcons';
 import { TerrainScene } from './TerrainScene';
 
-export function AboutJourney({ onOpenCV }: { onOpenCV: () => void }) {
+export function AboutJourney({
+  onOpenCV,
+  cv,
+}: {
+  onOpenCV: () => void;
+  cv?: FullCVData;
+}) {
+  const displayLocation = cv?.location || PROFILE.location;
+  const displayHandle = cv?.instagram || PROFILE.handle;
+  const displayTiktok = cv?.tiktok || PROFILE.tiktokHandle;
+  const displayPhoto = cv?.photoUrl || './images/portrait-hamdy.jpg';
+  const displaySkills =
+    cv?.skills?.length
+      ? [
+          ...cv.skills.map((s) => ({ group: s.label, items: s.items })),
+          ...(cv.languages?.length
+            ? [{ group: 'Languages', items: cv.languages.join(' · ') }]
+            : []),
+        ]
+      : SKILLS_LIST;
+  const primaryEdu = cv?.education?.[0] || {
+    degree: CV_DATA.education.degree,
+    institution: CV_DATA.education.school,
+    period: CV_DATA.education.year,
+    note: CV_DATA.education.note,
+  };
+  const displayCerts = cv?.certifications?.length ? cv.certifications : CV_DATA.certificates;
+  const displayExhibitions = cv?.exhibitions?.length ? cv.exhibitions : CV_DATA.exhibitions;
   const sectionRef = useRef<HTMLElement>(null);
   const [activeStop, setActiveStop] = useState(0);
   const progressRef = useRef(0);
@@ -55,7 +83,7 @@ export function AboutJourney({ onOpenCV }: { onOpenCV: () => void }) {
                   </h2>
                   <p className="journey-lead">
                     {PROFILE.bioLead}{' '}
-                    <span className="accent">{PROFILE.location}</span>.
+                    <span className="accent">{displayLocation}</span>.
                   </p>
                   {PROFILE.bioParagraphs.map((p, i) => (
                     <p key={i} className="journey-body">
@@ -81,8 +109,8 @@ export function AboutJourney({ onOpenCV }: { onOpenCV: () => void }) {
                   </h2>
                   <p className="journey-lead">
                     Sharing behind-the-scenes lighting breakdowns, color grades &amp; reels on{' '}
-                    <span className="accent">{PROFILE.handle}</span> &amp;{' '}
-                    <span className="accent">{PROFILE.tiktokHandle}</span>.
+                    <span className="accent">{displayHandle}</span> &amp;{' '}
+                    <span className="accent">{displayTiktok}</span>.
                   </p>
                   <p className="journey-body">
                     I document real shoots, camera rigs, DaVinci Resolve node trees, and visual storytelling tips built for fellow filmmakers and brands looking to elevate their presence.
@@ -97,7 +125,7 @@ export function AboutJourney({ onOpenCV }: { onOpenCV: () => void }) {
                     Skills<span className="dot">.</span>
                   </h2>
                   <dl className="skills-dl">
-                    {SKILLS_LIST.map((s) => (
+                    {displaySkills.map((s) => (
                       <div key={s.group}>
                         <dt>{s.group}</dt>
                         <dd>{s.items}</dd>
@@ -114,11 +142,11 @@ export function AboutJourney({ onOpenCV }: { onOpenCV: () => void }) {
                     Education<span className="dot">.</span>
                   </h2>
                   <p className="journey-lead">
-                    {CV_DATA.education.degree} —{' '}
-                    <span className="accent">{CV_DATA.education.year}</span>
+                    {primaryEdu.degree} —{' '}
+                    <span className="accent">{primaryEdu.period}</span>
                   </p>
-                  <p className="journey-body">{CV_DATA.education.school}</p>
-                  <p className="journey-body">{CV_DATA.education.note}</p>
+                  <p className="journey-body">{primaryEdu.institution}</p>
+                  <p className="journey-body">{primaryEdu.note}</p>
                 </>
               )}
 
@@ -129,8 +157,8 @@ export function AboutJourney({ onOpenCV }: { onOpenCV: () => void }) {
                     Certificates<span className="dot">.</span>
                   </h2>
                   <ul className="simple-list">
-                    {CV_DATA.certificates.map((cert) => (
-                      <li key={cert}>
+                    {displayCerts.map((cert, i) => (
+                      <li key={`${cert}-${i}`}>
                         <span>{cert}</span>
                         <span className="year">Verified</span>
                       </li>
@@ -146,8 +174,8 @@ export function AboutJourney({ onOpenCV }: { onOpenCV: () => void }) {
                     Exhibitions<span className="dot">.</span>
                   </h2>
                   <ul className="simple-list">
-                    {CV_DATA.exhibitions.map((ev) => (
-                      <li key={ev}>
+                    {displayExhibitions.map((ev, i) => (
+                      <li key={`${ev}-${i}`}>
                         <span>{ev}</span>
                         <span className="year">Showcase</span>
                       </li>
@@ -160,7 +188,7 @@ export function AboutJourney({ onOpenCV }: { onOpenCV: () => void }) {
             {/* Visual Column */}
             <div className="journey-visual">
               {activeStop === 0 && (
-                <FloatingMatrixPortrait src="./images/portrait-hamdy.jpg" alt="Hamdy Fayed" />
+                <FloatingMatrixPortrait src={displayPhoto} alt={cv?.fullName || 'Hamdy Fayed'} />
               )}
 
               {activeStop === 1 && (
@@ -168,7 +196,7 @@ export function AboutJourney({ onOpenCV }: { onOpenCV: () => void }) {
                   <TiltSocialTile
                     href={PROFILE.socials[0].href}
                     label="Instagram"
-                    handle={PROFILE.handle}
+                    handle={displayHandle}
                     accent="#e8a848"
                     icon={<InstagramIcon size={34} />}
                     initialClass="tile-ig"
@@ -176,7 +204,7 @@ export function AboutJourney({ onOpenCV }: { onOpenCV: () => void }) {
                   <TiltSocialTile
                     href={PROFILE.socials[1].href}
                     label="TikTok"
-                    handle={PROFILE.tiktokHandle}
+                    handle={displayTiktok}
                     accent="#64b5c6"
                     icon={<TikTokIcon size={34} />}
                     initialClass="tile-tt"

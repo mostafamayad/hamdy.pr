@@ -33,17 +33,20 @@ import {
   resolveCoverUrl,
 } from '../utils/drive';
 import {
+  clearGithubToken,
   clearLocalDraftProjects,
   downloadProjectsJson,
   getAdminPin,
   getGithubConfig,
   publishProjectsToGithub,
+  sanitizeProjectsList,
   saveGithubConfig,
   saveLocalDraftProjects,
   setAdminPin,
   type GithubPublishConfig,
   type ProjectsSource,
 } from '../utils/projectsStore';
+import { safeGetStorage, safeSetStorage, sanitizeUrl } from '../utils/security';
 import { type CVSource, type FullCVData } from '../utils/cvStore';
 import { AdminCVEditor } from './AdminCVEditor';
 
@@ -94,10 +97,12 @@ export function AdminPage({
   onExit: () => void;
 }) {
   const [unlocked, setUnlocked] = useState(
-    () => sessionStorage.getItem('hamdy_admin_unlocked') === '1'
+    () => safeGetStorage('session', 'hamdy_admin_unlocked') === '1'
   );
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState(0);
 
   const [tab, setTab] = useState<'editor' | 'cv' | 'publish'>('editor');
   const [selectedId, setSelectedId] = useState<string>(projects[0]?.id || '');
@@ -156,12 +161,26 @@ export function AdminPage({
 
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
+    if (Date.now() < lockedUntil) {
+      const secs = Math.ceil((lockedUntil - Date.now()) / 1000);
+      setPinError(`محاولات كثيرة خاطئة — حاول بعد ${secs} ثانية.`);
+      return;
+    }
     if (pinInput.trim() === getAdminPin()) {
-      sessionStorage.setItem('hamdy_admin_unlocked', '1');
+      safeSetStorage('session', 'hamdy_admin_unlocked', '1');
       setUnlocked(true);
       setPinError('');
+      setFailedAttempts(0);
     } else {
-      setPinError('الرمز غير صحيح. الرمز الافتراضي هو 1234');
+      const nextFails = failedAttempts + 1;
+      setFailedAttempts(nextFails);
+      if (nextFails >= 5) {
+        setLockedUntil(Date.now() + 30_000);
+        setFailedAttempts(0);
+        setPinError('تم إيقاف المحاولات مؤقتاً لمدة 30 ثانية للحماية.');
+      } else {
+        setPinError(`الرمز غير صحيح (${nextFails}/5).`);
+      }
     }
   };
 
@@ -198,7 +217,15 @@ export function AdminPage({
       return;
     }
 
-    const finalCover = form.cover.trim() || autoDriveThumb || './images/project-automotive.jpg';
+    const finalCover =
+      sanitizeUrl(form.cover.trim(), { allowDataImage: true }) ||
+      autoDriveThumb ||
+      './images/project-automotive.jpg';
+    const safeVid = sanitizeUrl(form.videoUrl) || undefined;
+    if (form.videoUrl?.trim() && !safeVid) {
+      showToast('رابط الفيديو غير آمن أو غير صالح (استخدم رابط https://).', 'err');
+      return;
+    }
     const tools = toolsText
       .split(',')
       .map((s) => s.trim())
@@ -221,7 +248,7 @@ export function AdminPage({
       summary: form.summary.trim() || descClean[0] || form.title.trim(),
       description: descClean.length ? descClean : [form.summary.trim() || form.title.trim()],
       cover: finalCover,
-      videoUrl: form.videoUrl?.trim() || undefined,
+      videoUrl: safeVid,
       tools: tools.length ? tools : ['DaVinci Resolve'],
       gear: gear.length ? gear : ['Sony FX3'],
       gallery: [
@@ -255,11 +282,15 @@ export function AdminPage({
       ? [cleaned, ...projects].map((p, idx) => ({ ...p, code: String(idx + 1).padStart(2, '0') }))
       : projects.map((p) => (p.id === cleaned.id ? cleaned : p));
 
-    saveLocalDraftProjects(updated);
+    const saved = saveLocalDraftProjects(updated);
+    if (!saved) {
+      showToast('ذاكرة المتصفح ممتلئة! استخدم روابط صور/Drive بدل رفع صور كبيرة.', 'err');
+      return;
+    }
     onProjectsChange(updated, 'draft');
     setIsNew(false);
     setSelectedId(cleaned.id);
-    setForm(cleaned);
+    setForm(updated.find((p) => p.id === cleaned.id) || cleaned);
     showToast(isNew ? 'تمت إضافة المشروع وحفظه محلياً ✓' : 'تم حفظ التعديلات محلياً ✓');
   };
 
@@ -286,6 +317,8 @@ export function AdminPage({
     const reindexed = copy.map((p, i) => ({ ...p, code: String(i + 1).padStart(2, '0') }));
     saveLocalDraftProjects(reindexed);
     onProjectsChange(reindexed, 'draft');
+    const updatedSel = reindexed.find((p) => p.id === selectedId);
+    if (updatedSel) setForm((prev) => ({ ...prev, code: updatedSel.code }));
   };
 
   const handleDuplicate = (item: ProjectItem) => {
@@ -317,9 +350,13 @@ export function AdminPage({
     if (!file) return;
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text);
-      if (!Array.isArray(parsed) || parsed.length === 0) throw new Error();
-      saveLocalDraftProjects(parsed);
+      const parsed = sanitizeProjectsList(JSON.parse(text));
+      if (!parsed) throw new Error();
+      const saved = saveLocalDraftProjects(parsed);
+      if (!saved) {
+        showToast('حجم الملف أكبر من مساحة حفظ المتصفح المحلية.', 'err');
+        return;
+      }
       onProjectsChange(parsed, 'draft');
       loadIntoForm(parsed[0], false);
       showToast(`تم استيراد ${parsed.length} مشروع بنجاح ✓`);
@@ -382,7 +419,7 @@ export function AdminPage({
             <input
               type="password"
               inputMode="numeric"
-              placeholder="الرمز السري (الافتراضي: 1234)"
+              placeholder="أدخل رمز الدخول"
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
               autoFocus
@@ -823,14 +860,14 @@ export function AdminPage({
               </label>
 
               <label className="ad-field" style={{ marginTop: 14 }}>
-                <span>الوصف التفصيلي عند فتح المشروع</span>
+                <span>الوصف التفصيلي عند فتح المشروع (افصل الفقرات بسطر فارغ)</span>
                 <textarea
-                  rows={3}
-                  value={form.description[0] || ''}
+                  rows={4}
+                  value={form.description.join('\n\n')}
                   onChange={(e) =>
                     setForm((p) => ({
                       ...p,
-                      description: [e.target.value, ...p.description.slice(1)],
+                      description: e.target.value.split(/\n{2,}/),
                     }))
                   }
                 />
@@ -964,7 +1001,7 @@ export function AdminPage({
               </label>
             </div>
 
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14, alignItems: 'center' }}>
               <button
                 type="button"
                 className="pill pill-acid"
@@ -979,12 +1016,38 @@ export function AdminPage({
                 className="pill"
                 onClick={() => {
                   saveGithubConfig(ghConfig);
-                  showToast('تم حفظ إعدادات GitHub في المتصفح.');
+                  showToast(
+                    ghConfig.rememberToken
+                      ? 'تم حفظ الإعدادات والتوكن على هذا الجهاز.'
+                      : 'تم حفظ التوكن للجلسة الحالية فقط (أكثر أماناً).'
+                  );
                 }}
               >
-                حفظ الإعدادات محلياً
+                حفظ الإعدادات
               </button>
+              {ghConfig.token && (
+                <button
+                  type="button"
+                  className="pill"
+                  style={{ color: '#ff7b6b', borderColor: 'rgba(227,100,82,0.4)' }}
+                  onClick={() => {
+                    clearGithubToken();
+                    setGhConfig((c) => ({ ...c, token: '', rememberToken: false }));
+                    showToast('تم مسح التوكن من المتصفح بأمان ✓');
+                  }}
+                >
+                  مسح التوكن
+                </button>
+              )}
             </div>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'rgba(255,255,255,0.65)', marginTop: 12 }}>
+              <input
+                type="checkbox"
+                checked={Boolean(ghConfig.rememberToken)}
+                onChange={(e) => setGhConfig((c) => ({ ...c, rememberToken: e.target.checked }))}
+              />
+              تذكّر الـ Token على هذا الجهاز (يُنصح بإبقائه مغلقاً للأجهزة المشتركة)
+            </label>
           </div>
 
           {/* Security & Reset */}

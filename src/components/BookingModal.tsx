@@ -22,7 +22,20 @@ const ADDONS = [
   { id: 'rush', label: '48h Priority Delivery', usd: 160 },
 ];
 
-export function BookingModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+import { type FullCVData } from '../utils/cvStore';
+
+export function BookingModal({
+  open,
+  onClose,
+  cv,
+}: {
+  open: boolean;
+  onClose: () => void;
+  cv?: FullCVData;
+}) {
+  const contactEmail = cv?.email || PROFILE.email;
+  const contactPhone = cv?.phone || PROFILE.phone;
+  const contactName = cv?.fullName?.split(' ')[0] || 'Hamdy';
   const [service, setService] = useState(SERVICES_OPTS[0].id);
   const [scope, setScope] = useState(SCOPE_OPTS[0].id);
   const [addons, setAddons] = useState<string[]>(['cutdowns']);
@@ -62,13 +75,13 @@ export function BookingModal({ open, onClose }: { open: boolean; onClose: () => 
     .filter(Boolean)
     .join(', ');
 
-  const briefText = `Hi Hamdy! My name is ${name || '[Your Name]'}.\nI'd like to book: ${svcObj.label} (${scopeObj.label}).\nAdd-ons: ${addonNames || 'None'}.\nEstimated range: $${estimateLow} – $${estimateHigh}.\nNotes: ${notes || 'Let’s discuss details!'}`;
+  const briefText = `Hi ${contactName}! My name is ${name || '[Your Name]'}.\nI'd like to book: ${svcObj.label} (${scopeObj.label}).\nAdd-ons: ${addonNames || 'None'}.\nEstimated range: $${estimateLow} – $${estimateHigh}.\nNotes: ${notes || 'Let’s discuss details!'}`;
 
-  const mailHref = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
+  const mailHref = `mailto:${contactEmail}?subject=${encodeURIComponent(
     `Shoot Booking: ${svcObj.label}`
   )}&body=${encodeURIComponent(briefText)}`;
 
-  const waDigits = PROFILE.phone.replace(/[^\d]/g, '');
+  const waDigits = contactPhone.replace(/[^\d]/g, '');
   const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(briefText)}`;
 
   const copyBrief = async () => {

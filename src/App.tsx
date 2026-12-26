@@ -211,10 +211,11 @@ export function App() {
               onOpenBooking={() => setBookingOpen(true)}
             />
             <ContactSheet projects={projects} onSelectProject={setSelectedProject} />
-            <AboutJourney onOpenCV={() => setCvOpen(true)} />
+            <AboutJourney onOpenCV={() => setCvOpen(true)} cv={cvData} />
             <Services projects={projects} onSelectProject={setSelectedProject} />
             <ExperienceAndGear
               projects={projects}
+              cv={cvData}
               onOpenCV={() => setCvOpen(true)}
               onSelectProject={setSelectedProject}
             />
@@ -223,13 +224,13 @@ export function App() {
       </main>
       {introPhase === 'done' && (
         <>
-          <FooterContact />
+          <FooterContact cv={cvData} />
           <CinemaHudDock onOpenBooking={() => setBookingOpen(true)} />
-          <FloatingWhatsApp />
+          <FloatingWhatsApp phone={cvData.phone} />
         </>
       )}
       <CVModal open={cvOpen} onClose={() => setCvOpen(false)} cv={cvData} />
-      <BookingModal open={bookingOpen} onClose={() => setBookingOpen(false)} />
+      <BookingModal open={bookingOpen} onClose={() => setBookingOpen(false)} cv={cvData} />
     </>
   );
 }
