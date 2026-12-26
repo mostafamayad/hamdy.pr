@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Aperture,
-  ArrowDown,
-  Camera,
-  Clapperboard,
-  Film,
-  Scissors,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { HeroSculpture } from './HeroSculpture';
+import { HeroFloatingIcons } from './HeroFloatingIcons';
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from './SocialIcons';
 
 export function Hero({
@@ -192,26 +185,9 @@ export function Hero({
       {/* Atmospheric spotlight halo behind the hero sculpture */}
       <div className="hero-spotlight" aria-hidden="true" />
 
-      {/* Frameless floating monochrome filmmaking emblems with mouse parallax */}
-      <div ref={floatersRef} className="hero-floaters" aria-hidden="true">
-        <div className="hero-emblem em-1" data-depth="0.9">
-          <Aperture size={48} strokeWidth={1.15} />
-        </div>
-        <div className="hero-emblem em-2 lime" data-depth="1.35">
-          <Camera size={40} strokeWidth={1.25} />
-        </div>
-        <div className="hero-emblem em-3" data-depth="0.7">
-          <Film size={44} strokeWidth={1.15} />
-        </div>
-        <div className="hero-emblem em-4" data-depth="1.15">
-          <Scissors size={38} strokeWidth={1.2} />
-        </div>
-        <div className="hero-emblem em-5" data-depth="0.55">
-          <Clapperboard size={42} strokeWidth={1.1} />
-        </div>
-        <div className="hero-emblem em-6 lime" data-depth="0.85">
-          <SlidersHorizontal size={34} strokeWidth={1.25} />
-        </div>
+      {/* Authentic machined 3D glass tool & cinema suite icons with parallax */}
+      <div ref={floatersRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 2 }}>
+        <HeroFloatingIcons />
       </div>
 
       <div className="hero-stage">
