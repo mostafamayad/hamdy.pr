@@ -1,0 +1,122 @@
+{
+  "fullName": "Hamdy Fayed",
+  "headline": "Photographer · Cinematographer · Video Editor",
+  "availability": "Available for commercial & editorial bookings",
+  "location": "Cairo, Egypt",
+  "email": "hamdy.fayed@studio.com",
+  "phone": "+20 102 989 5895",
+  "website": "hamdyfayed.studio",
+  "instagram": "@hamdy_fayed69",
+  "tiktok": "@hamdy_172",
+  "showPhoto": true,
+  "photoUrl": "/images/portrait-hamdy.jpg",
+  "summary": "Detail-obsessed visual storyteller with 5+ years of experience shooting high-contrast commercial photography and editing high-retention films, reels, and music visuals. Combines on-set lighting discipline with DaVinci Resolve film emulation and rhythmic sound design.",
+  "experience": [
+    {
+      "id": "exp-1",
+      "period": "2024 – PRESENT",
+      "role": "Freelance Photographer & Lead Video Editor",
+      "company": "Independent Studio",
+      "location": "Cairo, Egypt",
+      "summary": "Partnering with fashion labels, automotive brands, hospitality venues, and creators to direct full-cycle productions — from moodboards and on-set lighting to final edits, sound design, and color grading.",
+      "highlights": [
+        "Automotive & Luxury Campaign Direction (2026)",
+        "High-Retention Reels & Short-Form Systems (2025)",
+        "Custom Film Emulation & LUT Pipeline (2025)"
+      ]
+    },
+    {
+      "id": "exp-2",
+      "period": "2023 – 2024",
+      "role": "Senior Video Editor & Colorist",
+      "company": "Framehouse Creative Agency",
+      "location": "Cairo, Egypt",
+      "summary": "Owned post-production for 40+ commercial campaigns and music visuals. Mentored junior editors on narrative pacing, audio mixing, and efficient multi-cam proxy workflows.",
+      "highlights": [
+        "40+ Delivered Brand Campaigns (2024)",
+        "Post-Production Workflow Standardization (2023)"
+      ]
+    },
+    {
+      "id": "exp-3",
+      "period": "2022 – 2023",
+      "role": "Studio & Event Photographer",
+      "company": "LensLab Productions",
+      "location": "Alexandria & Cairo",
+      "summary": "Shot corporate summits, live concerts, editorial portraits, and product catalogs under tight live-event deadlines with same-day select deliveries.",
+      "highlights": [
+        "Same-Day Press & Social Delivery (2023)",
+        "Product & Portrait Lighting Design (2022)"
+      ]
+    },
+    {
+      "id": "exp-4",
+      "period": "2021 – 2022",
+      "role": "Junior Editor & Camera Assistant",
+      "company": "Independent Productions",
+      "location": "Egypt",
+      "summary": "Supported directors on set with lens swaps, gimbal calibration, lighting stands, and assembled rough cuts, social teasers, and color-prepped timelines.",
+      "highlights": [
+        "On-Set Camera & Rigging Operations (2022)"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-1",
+      "degree": "B.A. in Mass Communication & Visual Media",
+      "institution": "Cairo University",
+      "period": "2020 – 2024",
+      "note": "Focused on Cinematography, Digital Editing, Lighting Direction & Visual Storytelling."
+    }
+  ],
+  "skills": [
+    {
+      "id": "sk-1",
+      "label": "Video Editing",
+      "items": "Premiere Pro, DaVinci Resolve, After Effects, pacing, sound design & reels retention editing"
+    },
+    {
+      "id": "sk-2",
+      "label": "Photography",
+      "items": "Editorial portraits, commercial product, automotive, events, studio & natural light direction"
+    },
+    {
+      "id": "sk-3",
+      "label": "Color & Retouch",
+      "items": "S-Log3 / RAW grading, custom LUT building, skin & product retouching, Lightroom & Capture One"
+    }
+  ],
+  "software": [
+    "DaVinci Resolve Studio",
+    "Adobe Premiere Pro",
+    "After Effects",
+    "Capture One Pro",
+    "Lightroom Classic",
+    "Photoshop"
+  ],
+  "equipment": [
+    "Sony FX3 Cinema Line (4K 120fps / 10-bit 4:2:2)",
+    "Sony A7R V (61MP Stills / AI Subject Tracking)",
+    "FE 24–70mm f/2.8 GM II · 70–200mm f/2.8 GM II",
+    "85mm f/1.4 GM · 90mm f/2.8 Macro · 35mm Anamorphic",
+    "DJI RS4 Pro Gimbal · 1/4 Black Mist & VND Filters"
+  ],
+  "certifications": [
+    "DaVinci Resolve Certified Colorist — Fundamentals (2025)",
+    "Commercial Studio Lighting Masterclass (2024)",
+    "Sound Design & Rhythm Editing Workshop (2024)",
+    "Adobe Premiere Pro & After Effects Intensive (2023)"
+  ],
+  "exhibitions": [
+    "Cairo Visual Frame Exhibition · 2025",
+    "Egypt Youth Photography Salon · 2024",
+    "Downtown Street Cinema Night · 2024",
+    "Creative Industry Summit Showcase · 2023"
+  ],
+  "languages": [
+    "Arabic — Native",
+    "English — Professional Working Proficiency"
+  ],
+  "updatedYear": "2026"
+}
