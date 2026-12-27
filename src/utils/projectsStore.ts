@@ -9,7 +9,8 @@ import {
 } from './security';
 
 const DRAFT_KEY = 'hamdy_portfolio_projects_draft_v1';
-const PIN_KEY = 'hamdy_portfolio_admin_pin_v1';
+const PIN_HASH_KEY = 'hamdy_portfolio_admin_pin_hash_v2';
+const DEFAULT_ADMIN_HASH = '001586d52a18294d22851da24ada0ff08d702f6313756c9bf1ad7e11808e5682';
 const GH_KEY = 'hamdy_portfolio_gh_config_v1';
 const GH_TOKEN_SESSION_KEY = 'hamdy_portfolio_gh_token_session_v1';
 
@@ -164,12 +165,27 @@ export function downloadProjectsJson(projects: ProjectItem[]): void {
   URL.revokeObjectURL(url);
 }
 
-export function getAdminPin(): string {
-  return safeGetStorage('local', PIN_KEY) || '1234';
+export async function sha256Hex(text: string): Promise<string> {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }
 
-export function setAdminPin(pin: string): boolean {
-  return safeSetStorage('local', PIN_KEY, pin.trim() || '1234');
+export async function verifyAdminPassword(input: string): Promise<boolean> {
+  const cleaned = input.trim();
+  if (!cleaned) return false;
+  const storedHash = safeGetStorage('local', PIN_HASH_KEY) || DEFAULT_ADMIN_HASH;
+  const enteredHash = await sha256Hex(cleaned);
+  return enteredHash === storedHash;
+}
+
+export async function setAdminPassword(newPass: string): Promise<boolean> {
+  const cleaned = newPass.trim();
+  if (!cleaned) return false;
+  const hash = await sha256Hex(cleaned);
+  return safeSetStorage('local', PIN_HASH_KEY, hash);
 }
 
 export function getGithubConfig(): GithubPublishConfig {

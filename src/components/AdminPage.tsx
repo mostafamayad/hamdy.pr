@@ -36,13 +36,13 @@ import {
   clearGithubToken,
   clearLocalDraftProjects,
   downloadProjectsJson,
-  getAdminPin,
   getGithubConfig,
   publishProjectsToGithub,
   sanitizeProjectsList,
   saveGithubConfig,
   saveLocalDraftProjects,
-  setAdminPin,
+  setAdminPassword,
+  verifyAdminPassword,
   type GithubPublishConfig,
   type ProjectsSource,
 } from '../utils/projectsStore';
@@ -159,28 +159,33 @@ export function AdminPage({
   const autoDriveThumb = videoDriveId ? getDriveThumbnailUrl(videoDriveId, 1200) : '';
   const autoDriveFallback = videoDriveId ? getDriveFallbackThumbUrl(videoDriveId, 1200) : '';
 
-  const handleUnlock = (e: React.FormEvent) => {
+  const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
     if (Date.now() < lockedUntil) {
       const secs = Math.ceil((lockedUntil - Date.now()) / 1000);
       setPinError(`محاولات كثيرة خاطئة — حاول بعد ${secs} ثانية.`);
       return;
     }
-    if (pinInput.trim() === getAdminPin()) {
-      safeSetStorage('session', 'hamdy_admin_unlocked', '1');
-      setUnlocked(true);
-      setPinError('');
-      setFailedAttempts(0);
-    } else {
-      const nextFails = failedAttempts + 1;
-      setFailedAttempts(nextFails);
-      if (nextFails >= 5) {
-        setLockedUntil(Date.now() + 30_000);
+    try {
+      const ok = await verifyAdminPassword(pinInput);
+      if (ok) {
+        safeSetStorage('session', 'hamdy_admin_unlocked', '1');
+        setUnlocked(true);
+        setPinError('');
         setFailedAttempts(0);
-        setPinError('تم إيقاف المحاولات مؤقتاً لمدة 30 ثانية للحماية.');
       } else {
-        setPinError(`الرمز غير صحيح (${nextFails}/5).`);
+        const nextFails = failedAttempts + 1;
+        setFailedAttempts(nextFails);
+        if (nextFails >= 5) {
+          setLockedUntil(Date.now() + 30_000);
+          setFailedAttempts(0);
+          setPinError('تم إيقاف المحاولات مؤقتاً لمدة 30 ثانية للحماية.');
+        } else {
+          setPinError(`كلمة المرور غير صحيحة (${nextFails}/5).`);
+        }
       }
+    } catch {
+      setPinError('تعذّر التحقق من كلمة المرور في هذا المتصفح.');
     }
   };
 
@@ -418,8 +423,8 @@ export function AdminPage({
           <form onSubmit={handleUnlock} className="admin-lock-form">
             <input
               type="password"
-              inputMode="numeric"
-              placeholder="أدخل رمز الدخول"
+              autoComplete="current-password"
+              placeholder="أدخل كلمة المرور"
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
               autoFocus
@@ -1063,25 +1068,29 @@ export function AdminPage({
             <div className="admin-row-inline" style={{ marginBottom: 14 }}>
               <input
                 type="password"
-                inputMode="numeric"
-                placeholder="غيّر رمز الدخول (PIN)"
+                autoComplete="new-password"
+                placeholder="غيّر كلمة مرور الدخول (6 أحرف على الأقل)"
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value)}
               />
               <button
                 type="button"
                 className="pill"
-                onClick={() => {
-                  if (newPin.trim().length < 4) {
-                    showToast('اكتب رمز من 4 أرقام على الأقل.', 'err');
+                onClick={async () => {
+                  if (newPin.trim().length < 6) {
+                    showToast('اكتب كلمة مرور من 6 أحرف/أرقام على الأقل.', 'err');
                     return;
                   }
-                  setAdminPin(newPin);
+                  const ok = await setAdminPassword(newPin);
+                  if (!ok) {
+                    showToast('تعذّر حفظ كلمة المرور في المتصفح.', 'err');
+                    return;
+                  }
                   setNewPin('');
-                  showToast('تم تغيير رمز الدخول بنجاح ✓');
+                  showToast('تم تغيير كلمة المرور محلياً بنجاح ✓');
                 }}
               >
-                تحديث الرمز
+                تحديث كلمة المرور
               </button>
             </div>
 
