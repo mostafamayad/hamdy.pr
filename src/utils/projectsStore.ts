@@ -55,8 +55,12 @@ export function sanitizeProject(raw: unknown, idx: number): ProjectItem | null {
     .map((f): ProjectFrame | null => {
       if (!f || typeof f !== 'object') return null;
       const fo = f as Record<string, unknown>;
-      const img = sanitizeUrl(str(fo.image), { allowDataImage: true });
-      if (!img) return null;
+      const rawImg = str(fo.image).trim();
+      // "@cover" or empty image reuses the project's cover without duplicating huge base64 strings!
+      const img =
+        !rawImg || rawImg === '@cover'
+          ? cover
+          : sanitizeUrl(rawImg, { allowDataImage: true }) || cover;
       return {
         label: str(fo.label, 'Frame'),
         caption: str(fo.caption, title),
@@ -114,8 +118,22 @@ export function getLocalDraftProjects(): ProjectItem[] | null {
   }
 }
 
+/**
+ * Strips redundant gallery base64 copies before serializing to localStorage/JSON/GitHub.
+ * Any gallery frame whose image equals `project.cover` is stored as "@cover" (6 bytes instead of ~150 KB!).
+ */
+export function compactProjectsForStorage(projects: ProjectItem[]): ProjectItem[] {
+  return projects.map((p) => ({
+    ...p,
+    gallery: (p.gallery || []).map((f) =>
+      f.image === p.cover ? { ...f, image: '@cover' } : f
+    ),
+  }));
+}
+
 export function saveLocalDraftProjects(projects: ProjectItem[]): boolean {
-  return safeSetStorage('local', DRAFT_KEY, JSON.stringify(projects));
+  const compacted = compactProjectsForStorage(projects);
+  return safeSetStorage('local', DRAFT_KEY, JSON.stringify(compacted));
 }
 
 export function clearLocalDraftProjects(): void {
@@ -152,7 +170,8 @@ export async function loadPortfolioProjects(): Promise<LoadedProjectsResult> {
 }
 
 export function downloadProjectsJson(projects: ProjectItem[]): void {
-  const blob = new Blob([JSON.stringify(projects, null, 2)], {
+  const compacted = compactProjectsForStorage(projects);
+  const blob = new Blob([JSON.stringify(compacted, null, 2)], {
     type: 'application/json;charset=utf-8',
   });
   const url = URL.createObjectURL(blob);
@@ -299,9 +318,10 @@ export async function publishProjectsToGithub(
     throw new Error(err.message || `GitHub GET failed (${getRes.status})`);
   }
 
+  const compacted = compactProjectsForStorage(projects);
   const body = {
     message: `chore: update portfolio projects (${projects.length} items)`,
-    content: toBase64Utf8(JSON.stringify(projects, null, 2)),
+    content: toBase64Utf8(JSON.stringify(compacted, null, 2)),
     branch,
     ...(sha ? { sha } : {}),
   };

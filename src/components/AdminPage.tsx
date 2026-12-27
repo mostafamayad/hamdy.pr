@@ -206,12 +206,15 @@ export function AdminPage({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const dataUrl = await compressImageToDataUrl(file, 1280, 0.82);
+      const dataUrl = await compressImageToDataUrl(file, 800, 0.72);
       setForm((prev) => ({ ...prev, cover: dataUrl }));
       setCoverUrlDraft('');
       showToast('تم رفع وضغط صورة الغلاف بنجاح ✓');
-    } catch {
-      showToast('تعذّر قراءة الصورة. جرّب صورة JPG أو PNG أخرى.', 'err');
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'تعذّر قراءة الصورة. جرّب صورة JPG أو PNG أخرى.',
+        'err'
+      );
     }
     e.target.value = '';
   };
@@ -287,16 +290,21 @@ export function AdminPage({
       ? [cleaned, ...projects].map((p, idx) => ({ ...p, code: String(idx + 1).padStart(2, '0') }))
       : projects.map((p) => (p.id === cleaned.id ? cleaned : p));
 
-    const saved = saveLocalDraftProjects(updated);
-    if (!saved) {
-      showToast('ذاكرة المتصفح ممتلئة! استخدم روابط صور/Drive بدل رفع صور كبيرة.', 'err');
-      return;
-    }
+    // Always update live app state so user can preview, download JSON, or publish to GitHub even if browser storage is full
     onProjectsChange(updated, 'draft');
     setIsNew(false);
     setSelectedId(cleaned.id);
     setForm(updated.find((p) => p.id === cleaned.id) || cleaned);
-    showToast(isNew ? 'تمت إضافة المشروع وحفظه محلياً ✓' : 'تم حفظ التعديلات محلياً ✓');
+
+    const saved = saveLocalDraftProjects(updated);
+    if (!saved) {
+      showToast(
+        'تم الحفظ مؤقتاً في الجلسة (مساحة المتصفح امتلأت) — اضغط "نشر على GitHub" أو "تحميل projects.json" لحفظه نهائياً.',
+        'err'
+      );
+      return;
+    }
+    showToast(isNew ? 'تمت إضافة المشروع وحفظه محلياً ✓' : 'تم حفظ التعديلات بنجاح ✓');
   };
 
   const handleDelete = (id: string) => {
@@ -341,7 +349,11 @@ export function AdminPage({
 
   const handleCopyJson = async () => {
     try {
-      await navigator.clipboard.writeText(JSON.stringify(projects, null, 2));
+      const compacted = projects.map((p) => ({
+        ...p,
+        gallery: (p.gallery || []).map((f) => (f.image === p.cover ? { ...f, image: '@cover' } : f)),
+      }));
+      await navigator.clipboard.writeText(JSON.stringify(compacted, null, 2));
       setCopiedJson(true);
       showToast('تم نسخ ملف projects.json ✓');
       window.setTimeout(() => setCopiedJson(false), 1800);

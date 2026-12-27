@@ -73,8 +73,8 @@ export function getImageFallback(url: string): string | null {
  */
 export function compressImageToDataUrl(
   file: File,
-  maxWidth = 960,
-  quality = 0.76
+  maxWidth = 800,
+  quality = 0.72
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const check = isValidImageFile(file);
